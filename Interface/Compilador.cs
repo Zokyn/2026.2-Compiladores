@@ -198,9 +198,16 @@ namespace Interface
 
             txtCodigo.Text = _codigofonte.Replace("\r\n", "\n")
                                         .Replace("\n", Environment.NewLine); // codigo formatado
-            int totalLinhas = txtCodigo.Lines.Length;
+        }
+        private void EscreveContadorLinhas()
+        {
+            int totalLinhas = txtCodigo.Lines.Length + 1;
 
-            if (totalLinhas == 0) totalLinhas = 1;
+            rtbLinhas.SelectAll();
+            rtbLinhas.SelectionAlignment = HorizontalAlignment.Right;
+            rtbLinhas.Select(0, 0);
+            rtbLinhas.Font = txtCodigo.Font;
+            rtbLinhas.Text = string.Join("\n", Enumerable.Range(1, totalLinhas));
 
             StringBuilder sb = new StringBuilder();
             for (int i = 1; i < totalLinhas; i++)
@@ -208,7 +215,17 @@ namespace Interface
                 sb.AppendLine(i.ToString());
             }
 
-            rtbCodigoLines.Text = sb.ToString();
+            Size tamanho = TextRenderer.MeasureText(
+                sb.ToString(),
+                rtbLinhas.Font,
+                new Size(int.MaxValue, int.MaxValue),
+                TextFormatFlags.NoPadding
+            );
+
+            int bordas = rtbLinhas.Width - rtbLinhas.ClientSize.Width;
+
+            rtbLinhas.Text = sb.ToString();
+            rtbLinhas.Width = tamanho.Width + bordas + 6;
         }
         /// <summary>
         /// A partir de uma lista IReadOnlyList de tokens (se tiver), trata os tokens e os 
@@ -362,6 +379,7 @@ namespace Interface
             if (_tokens != null)
             {
                 EscreveTextoCodigo();
+                EscreveContadorLinhas();
                 PreencheGridTokens();
                 PreencheArvoreSintatica();
                 ListaErrosSintaticos();

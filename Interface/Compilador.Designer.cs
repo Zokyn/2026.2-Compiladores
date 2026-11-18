@@ -30,7 +30,7 @@
         {
             splitContainer1 = new SplitContainer();
             flpCodigoContainer = new FlowLayoutPanel();
-            rtbCodigoLines = new RichTextBox();
+            rtbLinhas = new RichTextBox();
             txtCodigo = new RichTextBox();
             flwFileOpen = new FlowLayoutPanel();
             btnAbrirCodigo = new Button();
@@ -104,7 +104,7 @@
             // 
             flpCodigoContainer.Anchor = AnchorStyles.Top | AnchorStyles.Bottom;
             flpCodigoContainer.AutoSize = true;
-            flpCodigoContainer.Controls.Add(rtbCodigoLines);
+            flpCodigoContainer.Controls.Add(rtbLinhas);
             flpCodigoContainer.Controls.Add(txtCodigo);
             flpCodigoContainer.Location = new Point(0, 0);
             flpCodigoContainer.Name = "flpCodigoContainer";
@@ -112,16 +112,18 @@
             flpCodigoContainer.TabIndex = 7;
             flpCodigoContainer.WrapContents = false;
             // 
-            // rtbCodigoLines
+            // rtbLinhas
             // 
-            rtbCodigoLines.Location = new Point(3, 3);
-            rtbCodigoLines.Name = "rtbCodigoLines";
-            rtbCodigoLines.ReadOnly = true;
-            rtbCodigoLines.ScrollBars = RichTextBoxScrollBars.None;
-            rtbCodigoLines.Size = new Size(29, 423);
-            rtbCodigoLines.TabIndex = 6;
-            rtbCodigoLines.Text = "";
-            rtbCodigoLines.WordWrap = false;
+            rtbLinhas.Font = new Font("Segoe UI", 8.25F, FontStyle.Regular, GraphicsUnit.Point, 0);
+            rtbLinhas.HideSelection = false;
+            rtbLinhas.Location = new Point(3, 3);
+            rtbLinhas.Name = "rtbLinhas";
+            rtbLinhas.ReadOnly = true;
+            rtbLinhas.ScrollBars = RichTextBoxScrollBars.None;
+            rtbLinhas.Size = new Size(29, 423);
+            rtbLinhas.TabIndex = 6;
+            rtbLinhas.Text = "";
+            rtbLinhas.WordWrap = false;
             // 
             // txtCodigo
             // 
@@ -564,7 +566,7 @@
         private Label lblParserItemColuna;
         private Label lblParserItemDescricao;
         private FlowLayoutPanel flpCodigoContainer;
-        private RichTextBox rtbCodigoLines;
+        private RichTextBox rtbLinhas;
         private RichTextBox txtCodigo;
         private Label lblErroSintaticoList;
         private ListView lstErrosSintaticos;
