@@ -56,10 +56,11 @@
             lblErroSintaticoList = new Label();
             lstErrosSintaticos = new ListView();
             txtErroBox = new TextBox();
+            tabSemantico = new TabPage();
             menuStrip1 = new MenuStrip();
             smiEditar = new ToolStripMenuItem();
             smiEditarFilename = new ToolStripMenuItem();
-            tabSemantico = new TabPage();
+            tlpSimbolos = new DataGridView();
             ((System.ComponentModel.ISupportInitialize)splitContainer1).BeginInit();
             splitContainer1.Panel1.SuspendLayout();
             splitContainer1.Panel2.SuspendLayout();
@@ -78,7 +79,9 @@
             splitContainer2.SuspendLayout();
             flowLayoutPanel1.SuspendLayout();
             tableLayoutPanel2.SuspendLayout();
+            tabSemantico.SuspendLayout();
             menuStrip1.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)tlpSimbolos).BeginInit();
             SuspendLayout();
             // 
             // splitContainer1
@@ -470,6 +473,16 @@
             txtErroBox.TabIndex = 6;
             txtErroBox.Text = "Nenhum Erro Selecionado.";
             // 
+            // tabSemantico
+            // 
+            tabSemantico.Controls.Add(tlpSimbolos);
+            tabSemantico.Location = new Point(4, 24);
+            tabSemantico.Name = "tabSemantico";
+            tabSemantico.Size = new Size(658, 429);
+            tabSemantico.TabIndex = 2;
+            tabSemantico.Text = "Semântico";
+            tabSemantico.UseVisualStyleBackColor = true;
+            // 
             // menuStrip1
             // 
             menuStrip1.Items.AddRange(new ToolStripItem[] { smiEditar });
@@ -493,14 +506,14 @@
             smiEditarFilename.Text = "Caminho do Código-fonte";
             smiEditarFilename.Click += smiEditarFilename_Click;
             // 
-            // tabSemantico
+            // tlpSimbolos
             // 
-            tabSemantico.Location = new Point(4, 24);
-            tabSemantico.Name = "tabSemantico";
-            tabSemantico.Size = new Size(658, 429);
-            tabSemantico.TabIndex = 2;
-            tabSemantico.Text = "Semântico";
-            tabSemantico.UseVisualStyleBackColor = true;
+            tlpSimbolos.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
+            tlpSimbolos.Dock = DockStyle.Fill;
+            tlpSimbolos.Location = new Point(0, 0);
+            tlpSimbolos.Name = "tlpSimbolos";
+            tlpSimbolos.Size = new Size(658, 429);
+            tlpSimbolos.TabIndex = 0;
             // 
             // Compilador
             // 
@@ -538,8 +551,10 @@
             flowLayoutPanel1.PerformLayout();
             tableLayoutPanel2.ResumeLayout(false);
             tableLayoutPanel2.PerformLayout();
+            tabSemantico.ResumeLayout(false);
             menuStrip1.ResumeLayout(false);
             menuStrip1.PerformLayout();
+            ((System.ComponentModel.ISupportInitialize)tlpSimbolos).EndInit();
             ResumeLayout(false);
             PerformLayout();
         }
@@ -583,5 +598,6 @@
         private ListView lstErrosSintaticos;
         private TextBox txtErroBox;
         private TabPage tabSemantico;
+        private DataGridView tlpSimbolos;
     }
 }

@@ -1,5 +1,6 @@
 using DotNetEnv;
 using Lexico;
+using Semantico;
 using Sintatico;
 using Sintatico.Nodes;
 using System.Text;
@@ -30,6 +31,7 @@ namespace Interface
             ConfiguraGridTokens();
             ConfiguraTokensLabels();
             ConfiguraListaErrosSintaticos();
+            ConfiguraTableSimbolos();
             //
             LeCodigoFonteLocal();
             PreencheEstruturasControle();
@@ -191,6 +193,24 @@ namespace Interface
             else
                 dgvTokens.Rows[indexSelected.Value].Selected = false;
         }
+        private void PreencheEstruturasControle()
+        {
+            if (_tokens != null)
+            {
+                EscreveTextoCodigo();
+                EscreveContadorLinhas();
+                PreencheGridTokens();
+                PreencheArvoreSintatica();
+                ListaErrosSintaticos();
+                PreencheTableSimbolos();
+            }
+            else
+            {
+                dgvTokens.DataSource = null;
+                treeParser.Nodes.Clear();
+                lstErrosSintaticos.Items.Clear();
+            }
+        }
         /// <summary>Formata o código fonte (se tiver) e insere no txtCodigo.</summary>
         private void EscreveTextoCodigo()
         {
@@ -296,9 +316,13 @@ namespace Interface
             }
 
             return treeNode;
-
         }
-
+        public class ItemSimbolo(Simbolo simbolo)
+        {
+            private Simbolo _simbolo { get; } = simbolo;
+            public string Simbolo { get; set; } = simbolo.Identificador;
+            public string Valor { get; set; } = simbolo.Valor;
+        }
         private void PreencheArvoreSintatica()
         {
             bool preencheuArvore = false;
@@ -373,24 +397,48 @@ namespace Interface
                     break;
             }
         }
-
-        private void PreencheEstruturasControle()
+        private void ConfiguraTableSimbolos()
         {
-            if (_tokens != null)
-            {
-                EscreveTextoCodigo();
-                EscreveContadorLinhas();
-                PreencheGridTokens();
-                PreencheArvoreSintatica();
-                ListaErrosSintaticos();
+            tlpSimbolos.Columns.Clear();
 
-            }
-            else
+            tlpSimbolos.Columns.Add(new DataGridViewTextBoxColumn
             {
-                dgvTokens.DataSource = null;
-                treeParser.Nodes.Clear();
-                lstErrosSintaticos.Items.Clear();
-            }
+                Name = "colSimbolo",
+                HeaderText = "Símbolo",
+                DataPropertyName = "Simbolo",
+                AutoSizeMode = DataGridViewAutoSizeColumnMode.AllCells,
+                SortMode = DataGridViewColumnSortMode.Automatic
+            });
+
+            tlpSimbolos.Columns.Add(new DataGridViewTextBoxColumn
+            {
+                Name = "colValor",
+                HeaderText = "Valor",
+                DataPropertyName = "Valor",
+                AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill
+            });
+
+            // Comportamento: tabela somente para exibição
+            tlpSimbolos.ReadOnly = true;
+            tlpSimbolos.AllowUserToAddRows = false;
+            tlpSimbolos.AllowUserToDeleteRows = false;
+            tlpSimbolos.AllowUserToResizeRows = false;
+            tlpSimbolos.RowHeadersVisible = false;
+            tlpSimbolos.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
+            tlpSimbolos.MultiSelect = false;
+            tlpSimbolos.AutoGenerateColumns = false; // usa só as colunas acima
+
+        }
+        private void PreencheTableSimbolos()
+        {
+            var typeChecker = new TypeChecker();
+            typeChecker.Analisar(_result?.Arvore);
+
+            var tabela = typeChecker.Simbolos;
+
+            tlpSimbolos.DataSource = tabela
+                .Select(simbolo => new ItemSimbolo(simbolo))
+                .ToList();
         }
 
         // EVENTOS 

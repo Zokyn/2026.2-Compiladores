@@ -3,9 +3,9 @@
 namespace Sintatico.Nodes
 {
 
-    public class Valor(Token token, string? conteudo, TokenType tipo) : Node(token)
+    public class Valor(Token token) : Node(token)
     {
-        public Literal? Conteudo { get; set; } = new Literal(token, conteudo ?? "", tipo) ?? null;
+        public Literal? Conteudo { get; set; } = new Literal(token) ?? null;
         public Acesso Acesso { get; set; } = new(token);
         public Construtor? Construtor { get; set; } = null;
         public override string Descricao => Conteudo != null ? $"<valor> {Conteudo.Descricao}" :

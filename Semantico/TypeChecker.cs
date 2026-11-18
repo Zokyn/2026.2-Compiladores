@@ -62,7 +62,7 @@ namespace Semantico
                             {
                                 var tipo = Utils.GetPrimitivoFromLiteral(valor.Conteudo!);
                                 Simbolos.Add(
-                                    new Simbolo(declaracao.Identificador, Primitivo.Texto, valor.Linha, valor.Coluna));
+                                    new Simbolo(declaracao.Identificador, valor.Descricao, Primitivo.Texto, valor.Linha, valor.Coluna));
                                 break;
                             }
                             catch (ErroSemantico e)
@@ -95,9 +95,10 @@ namespace Semantico
 
     }
 
-    public class Simbolo(string identificador, Primitivo tipo, int linha, int coluna)
+    public class Simbolo(string identificador, string valor, Primitivo tipo, int linha, int coluna)
     {
         public string Identificador { get; } = identificador;
+        public string Valor { get; set; } = valor;
         public Primitivo Tipo { get; } = tipo;
         public int Linha { get; } = linha;
         public int Coluna { get; } = coluna;

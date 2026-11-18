@@ -12,10 +12,9 @@ namespace Sintatico.Nodes
         public override string Descricao => 
             string.IsNullOrEmpty(Nome) ? "<argumento>" : $"<argumento> {Nome}";
     }
-    public class ArgumentoLiteral(Token token, Literal literal) : Argumento(token)
+    public class ArgumentoLiteral(Token token) : Argumento(token)
     {
-        public override List<Node> Resto { get; set; } = [literal];
-        public override string Descricao => $"<literal> {literal.Valor}";
+        public Literal Literal { get; set; } = new(token);
+        public override IEnumerable<Node> Filhos => [Literal];
     }
-    
 }

@@ -160,29 +160,29 @@ namespace Sintatico
             var construtor = Posicionar(new Construtor(origem), origem);
             if (!Verificar(TokenType.FechaConstrutor))
             {
-                construtor.Argumentos.Add(Argumento());
+                var argumento = Argumento();
+                construtor.Argumentos.Add(argumento);
                 while (Verificar(TokenType.Separador))
                 {
                     AvancarToken();
-                    construtor.Argumentos.Add(Argumento());
+                    var maisArgumento = Argumento();
+                    construtor.Argumentos.Add(maisArgumento);
                 }
             }
 
             ConsumirFechamento(TokenType.FechaConstrutor, "construtor");
             return construtor;
         }
-        public static bool VerificaLiteral(TokenType type) =>
-            type is TokenType.TextoLiteral or TokenType.NumeroReal or TokenType.NumeroInteiro;
         #region Argumento
         // <argumento>                 ::= <literal> | IDENTIFICADOR <resto_argumento> 
         //<mais_argumentos>           ::= SEPARADOR<argumento> <mais_argumentos> | ε
         //<resto_argumento>           ::= ATRIBUIDOR<valor> | <construtor> | <mais_acesso>
         private Argumento Argumento()
         {
-            if (VerificaLiteral(TokenAtual.Tipo))
+            if (TokenAtual.Tipo is TokenType.TextoLiteral or TokenType.NumeroReal or TokenType.NumeroInteiro)
             {
                 var literal = Consumir(TokenAtual.Tipo);
-                return Posicionar(new ArgumentoLiteral(literal, new Literal(literal, literal.Valor, literal.Tipo)), literal);
+                return Posicionar(new ArgumentoLiteral(literal), literal);
             }
 
             var identificador = Consumir(TokenType.Identificador, "argumento");
@@ -277,7 +277,7 @@ namespace Sintatico
                 // token do Literal
                 var token = Consumir(TokenAtual.Tipo);
 
-                return Posicionar(new Valor(token, token.Valor, token.Tipo), token);
+                return Posicionar(new Valor(token), token);
             }
             var identificador = Consumir(TokenType.Identificador, "valor");
 
@@ -413,7 +413,7 @@ namespace Sintatico
         private void RegistrarErro(string titulo, string mensagem, Token token)
         {
             if (_emPanico) return;
-            token ??= TokenAtual; // if (token == null) token = TokenAtual; 
+            token ??= TokenAtual; //                            if (token == null) token = TokenAtual; 
 
             _emPanico = true;
             
@@ -426,8 +426,7 @@ namespace Sintatico
         /// <returns>Node com coluna de linha atualizados.</returns>
         private static T Posicionar<T>(T node, Token token) where T : Node
         {
-            node.Linha = token.Linha;
-            node.Coluna = token.Coluna;
+            node.Token = token;
             return node;
         }
 

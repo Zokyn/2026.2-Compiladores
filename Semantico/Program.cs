@@ -15,17 +15,14 @@ namespace Semantico
                 if (!string.IsNullOrEmpty(filename))
                     entradaDeTexto = File.ReadAllText(filename);
 
-                string entrada = entradaDeTexto ?? @"
-                    > Arquivo teste
-                    dados titulo: ""Teste""
-
-                    pagina(pag-teste, titulo) {
-                      secao(sec-botao <<<secção sem título>>>) {
-                        > constroi uma página com apenas um botão no meio.
-                        botao(btn-comprar, ""Clicar"", acao: abrirPopUp)
-                      }
-                    }
-                        ";
+                string entrada = entradaDeTexto ??
+@"> Arquivo teste
+pagina(pag-teste, ""Teste"") {
+    secao(sec-botao <<<secção sem título>>>) {
+    > constroi uma página com apenas um botão no meio.
+    botao(btn-comprar, ""Clicar"", acao: abrirPopUp)
+    }
+}";
                 var lexer = new Lexico.Lexer(entrada);
 
                 var tokens = lexer.Tokenizar();
@@ -34,8 +31,8 @@ namespace Semantico
                 ResultadoParser resultado = parser.Parse();
                 resultado.Arvore = resultado.Arvore ?? throw new ErroArvoreSintaticaNula();
 
-                var sintatico = new Semantico.TypeChecker();
-                sintatico.Analisar(resultado.Arvore);
+                var semantico = new Semantico.TypeChecker();
+                semantico.Analisar(resultado.Arvore);
             }
             catch (ErroLexico erroLexico)
             {
