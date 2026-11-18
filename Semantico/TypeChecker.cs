@@ -6,30 +6,26 @@ namespace Semantico
 {
     public class TypeChecker 
     {
-        private Node _noAtual = null;
-        public List<Simbolo> ListaSimbolos { get; } = new List<Simbolo>();
+        private Node? _noAtual = null;
+        public List<Simbolo> Simbolos { get; } = new List<Simbolo>();
         public List<ErroSemantico> Erros { get; } = new List<ErroSemantico>();
         public void Analisar(Documento documento)
         {
             // Lê o no raiz da árvore 
             LerDeclaracoes(documento);
-            foreach (ErroSemantico erro in Erros)
-            {
-                Console.WriteLine($"Erro Semântico: {erro.Titulo} - {erro.Mensagem} (Linha: {erro.Linha}, Coluna: {erro.Coluna})");
-            }
-            foreach (Simbolo simbol in ListaSimbolos)
-            {
-                Console.WriteLine(simbol.Identificador + " : " + simbol.Tipo);
-            }
+            ListaErros();
+            ListaSimbolos();
         }
         public void LerDeclaracoes(Documento documento)
         {
             // REGRA DA DECLARA: O primeiro filho deve ser as declarações
             foreach (Node filho in documento.Filhos)
             {
+
+                // REGRA XX1: O documento deve se inicar com o bloco de declarações.
                 if (filho is not Declaracoes) Erros.Add(new ErroSemantico("Primeiro nó deve ser uma declaração", "O primeiro nó do documento deve ser restrito às declarações.", filho.Linha, filho.Coluna));
 
-                var declaracoes = filho as Declaracoes;
+                Declaracoes? declaracoes = filho as Declaracoes;
 
                 if (declaracoes is null || declaracoes.ListaDeclaracao.Count <= 0) return;
 
@@ -43,6 +39,7 @@ namespace Semantico
                         case Construtor construtor:
                             break;
                         case Valor valor:
+
                             _noAtual = valor;
                             // Valor literal, não possui identificador 
                             if (valor.Construtor != null)
@@ -63,8 +60,8 @@ namespace Semantico
 
                             try 
                             {
-                                var tipo = GetPrimitivoFromLiteral(valor.Conteudo);
-                                ListaSimbolos.Add(
+                                var tipo = Utils.GetPrimitivoFromLiteral(valor.Conteudo!);
+                                Simbolos.Add(
                                     new Simbolo(declaracao.Identificador, Primitivo.Texto, valor.Linha, valor.Coluna));
                                 break;
                             }
@@ -78,22 +75,23 @@ namespace Semantico
                 }
             }
         }
-        public Primitivo GetPrimitivoFromLiteral(Literal literal)
+        
+        private void ListaErros()
         {
-            return GetPrimitivoFromTokenType(literal.Tipo);
+            foreach (ErroSemantico erro in Erros)
+            {
+                Console.WriteLine($"Erro Semântico: {erro.Titulo} - {erro.Mensagem} (Linha: {erro.Linha}, Coluna: {erro.Coluna})");
+            }
         }
-        public Primitivo GetPrimitivoFromToken(Token token)
+        
+        private void ListaSimbolos()
         {
-            return GetPrimitivoFromTokenType(token.Tipo);
+            foreach (Simbolo simbol in Simbolos)
+            {
+                Console.WriteLine(simbol.Identificador + " : " + simbol.Tipo);
+            }
         }
-        public Primitivo GetPrimitivoFromTokenType(TokenType type) => type switch
-        {
-            TokenType.TextoLiteral => Primitivo.Texto,
-            TokenType.NumeroInteiro => Primitivo.Inteiro,
-            TokenType.NumeroReal => Primitivo.Real,
-            TokenType.Booleano => Primitivo.Booleano,
-            _ => throw new ErroSemantico($"TokenType não encontrado", "", _noAtual.Linha, _noAtual.Coluna)
-        };
+
 
     }
 

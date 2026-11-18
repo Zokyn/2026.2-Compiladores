@@ -3,7 +3,8 @@
 namespace Sintatico.Nodes
 {
     //<argumento> ::= IDENTIFICADOR <resto_argumento> | <literal> 
-    public class Argumento() : Node
+    // <resto_argumento> ::= ATRIBUIDOR <valor> | <construtor> | <mais_acesso>
+    public class Argumento(Token token) : Node(token)
     {
         public string Nome { get; set; } = "";
         public virtual List<Node> Resto { get; set; } = new();
@@ -11,16 +12,10 @@ namespace Sintatico.Nodes
         public override string Descricao => 
             string.IsNullOrEmpty(Nome) ? "<argumento>" : $"<argumento> {Nome}";
     }
-    public class ArgumentoLiteral(Literal literal) : Argumento()
+    public class ArgumentoLiteral(Token token, Literal literal) : Argumento(token)
     {
         public override List<Node> Resto { get; set; } = [literal];
         public override string Descricao => $"<literal> {literal.Valor}";
-    }
-    // <resto_argumento> ::= ATRIBUIDOR <valor> | <construtor> | <mais_acesso>
-    public class ArgumentoValor(string identificador, Valor valor) : Node
-    {
-        public Valor Valor { get; } = valor;
-        public override string Descricao => $"<valor> {Valor.Descricao}";
     }
     
 }

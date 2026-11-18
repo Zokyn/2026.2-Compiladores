@@ -59,6 +59,7 @@
             menuStrip1 = new MenuStrip();
             smiEditar = new ToolStripMenuItem();
             smiEditarFilename = new ToolStripMenuItem();
+            tabSemantico = new TabPage();
             ((System.ComponentModel.ISupportInitialize)splitContainer1).BeginInit();
             splitContainer1.Panel1.SuspendLayout();
             splitContainer1.Panel2.SuspendLayout();
@@ -184,6 +185,7 @@
             // 
             tabEtapas.Controls.Add(tabLexico);
             tabEtapas.Controls.Add(tabSintatico);
+            tabEtapas.Controls.Add(tabSemantico);
             tabEtapas.Dock = DockStyle.Fill;
             tabEtapas.Location = new Point(0, 0);
             tabEtapas.Name = "tabEtapas";
@@ -491,6 +493,15 @@
             smiEditarFilename.Text = "Caminho do Código-fonte";
             smiEditarFilename.Click += smiEditarFilename_Click;
             // 
+            // tabSemantico
+            // 
+            tabSemantico.Location = new Point(4, 24);
+            tabSemantico.Name = "tabSemantico";
+            tabSemantico.Size = new Size(658, 429);
+            tabSemantico.TabIndex = 2;
+            tabSemantico.Text = "Semântico";
+            tabSemantico.UseVisualStyleBackColor = true;
+            // 
             // Compilador
             // 
             AutoScaleDimensions = new SizeF(7F, 15F);
@@ -571,5 +582,6 @@
         private Label lblErroSintaticoList;
         private ListView lstErrosSintaticos;
         private TextBox txtErroBox;
+        private TabPage tabSemantico;
     }
 }

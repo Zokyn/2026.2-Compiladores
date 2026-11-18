@@ -36,7 +36,7 @@ namespace Sintatico
         // <documento>   ::= <declaracoes> <componente> FIM_DE_ARQUIVO
         private Documento Documento()
         {
-            var documento = Posicionar(new Documento(), TokenAtual);
+            var documento = Posicionar(new Documento(TokenAtual), TokenAtual);
 
             var declaracoes = Declaracoes();
             if (declaracoes != null)
@@ -59,7 +59,8 @@ namespace Sintatico
         {
             if (Verificar(TokenType.Componente)) return null;
 
-            Declaracoes? declaracoes = Posicionar(new Declaracoes(), Consumir(TokenType.Dados, "declaração de dados"));
+            var token = Consumir(TokenType.Dados, "declaração de dados");
+            Declaracoes declaracoes = Posicionar(new Declaracoes(token), token);
             
             //if (!Verificar(TokenType.Identificador)) return null;
 
@@ -70,7 +71,8 @@ namespace Sintatico
 
         private Declaracao Declaracao()
         {
-            var declaracao = new Declaracao(Consumir(TokenType.Identificador, "identificador de dados").Valor);
+            var token = Consumir(TokenType.Identificador, "identificador da declaração");
+            var declaracao = new Declaracao(token, token.Valor);
 
             if (Verificar(TokenType.Atribuidor))
             {
@@ -81,35 +83,36 @@ namespace Sintatico
                 declaracao.Definicao = Dado();
             }
 
-            /*else
-            {
-                RegistrarErro("Definição de Dados Incompleta", "Esperado bloco de dados, construtor ou atribuição, mas encontrado " +
-                    Descrever(TokenAtual));
-            }*/
 
             return declaracao;
         }
-        // <item_dado>                  ::= IDENTIFICADOR <resto_item_dado> | <literal>
-        // <resto_item_dados>           ::= ATRIBUIDOR <valor> | <construtor> | <mais_acesso>
+        /*
+         * <dados>  ::= ATRIBUIDOR <valor> 
+                    | <conjunto_dados> 
+                    | <construtor>
+         */
         private Dado Dado()
         {
             var token = Consumir(TokenType.Identificador, "item de dados");
             var identificador = token.Valor;
-            var item = new Dado(identificador);
+            var item = new Dado(token, identificador);
 
             if (Verificar(TokenType.Atribuidor))
             {
                 AvancarToken();
-                item.Resto = Posicionar(Valor(), token);
+                item.Resto = Posicionar(Valor(), TokenAtual);
+            }
+            else if (Verificar(TokenType.AbreTupla))
+            {
+                item.Resto = Posicionar(ConjuntoDados(), token);
             }
             else if (Verificar(TokenType.AbreConstrutor))
             {
                 item.Resto = Posicionar(Construtor(), token);
             }
-            // TO-DO: Implementar Dado -> MaisAcesso
-            else if (Verificar(TokenType.AbreTupla))
+            else
             {
-                item.Resto = Posicionar(ConjuntoDados(), token);
+                RegistrarErro("Declaração de dado inválida", $"Esperado um valor, conjunto de dados ou construtor, mas encontrado {Descrever(TokenAtual)}", token);
             }
 
             return item;
@@ -122,7 +125,8 @@ namespace Sintatico
          */
         private ConjuntoDados ConjuntoDados()
         {
-            var conjunto = Posicionar(new ConjuntoDados(), Consumir(TokenType.AbreTupla, "bloco de dados"));
+            var token = Consumir(TokenType.AbreTupla, "bloco de dados");
+            var conjunto = Posicionar(new ConjuntoDados(token), token);
 
             while (!Verificar(TokenType.FechaTupla) && !Verificar(TokenType.FimDeArquivo))
             {
@@ -153,7 +157,7 @@ namespace Sintatico
 
         private Construtor Construtor(Token origem)
         {
-            var construtor = Posicionar(new Construtor(), origem);
+            var construtor = Posicionar(new Construtor(origem), origem);
             if (!Verificar(TokenType.FechaConstrutor))
             {
                 construtor.Argumentos.Add(Argumento());
@@ -178,11 +182,11 @@ namespace Sintatico
             if (VerificaLiteral(TokenAtual.Tipo))
             {
                 var literal = Consumir(TokenAtual.Tipo);
-                return Posicionar(new ArgumentoLiteral(new Literal(literal.Valor, literal.Tipo)), literal);
+                return Posicionar(new ArgumentoLiteral(literal, new Literal(literal, literal.Valor, literal.Tipo)), literal);
             }
 
             var identificador = Consumir(TokenType.Identificador, "argumento");
-            var argumento = Posicionar(new Argumento(), identificador);
+            var argumento = Posicionar(new Argumento(identificador), identificador);
 
             // Argumento nomeado ex: `nome: "João"`
             // ou argumento com construtor ex: `pessoa: Pessoa()`
@@ -212,8 +216,8 @@ namespace Sintatico
         // <bloco_componente_opcional> ::= <bloco_componente> | ε
         private Componente Componente()
         {
-            var tipo = Consumir(TokenType.Componente, "componente");
-            var componente = Posicionar(new Componente { Tipo = tipo.Valor }, tipo);
+            var token = Consumir(TokenType.Componente, "componente");
+            var componente = Posicionar(new Componente(token) { Tipo = token.Valor }, token);
 
             if (Verificar(TokenType.Identificador))
                 componente.Nome = AvancarToken().Valor;
@@ -270,9 +274,10 @@ namespace Sintatico
             // Se não houver identificador, só pode ser um Valor Literal
             if (!Verificar(TokenType.Identificador)) 
             {
-                var literal = Consumir(TokenAtual.Tipo);
+                // token do Literal
+                var token = Consumir(TokenAtual.Tipo);
 
-                return Posicionar(new Valor(literal.Valor, literal.Tipo), literal);
+                return Posicionar(new Valor(token, token.Valor, token.Tipo), token);
             }
             var identificador = Consumir(TokenType.Identificador, "valor");
 
@@ -295,7 +300,7 @@ namespace Sintatico
         Acesso Acesso(Token origem)
         {
             // Atibui o identificador ao acesso, sendo o identificador a origem do acesso
-            var acesso = Posicionar(new Acesso { Identificador = origem.Lexema }, origem);
+            var acesso = Posicionar(new Acesso(origem) { Identificador = origem.Lexema }, origem);
 
             while (TokenAtual.Tipo == TokenType.Acesso || TokenAtual.Tipo == TokenType.AbreTupla)
                 acesso.Sufixos.Add(Sufixo());
@@ -307,7 +312,8 @@ namespace Sintatico
             if (TokenAtual.Tipo == TokenType.Acesso)
             {
                 Consumir(TokenType.Acesso, "sufixo de acesso");
-                return new SufixoMembro(Consumir(TokenType.Identificador, "nome do membro").Valor);
+                var token = Consumir(TokenType.Identificador, "nome do membro");
+                return new SufixoMembro(token, token.Valor);
             } else
             {
 
@@ -317,25 +323,7 @@ namespace Sintatico
                 var indice = int.Parse(token.Lexema);
                 Consumir(TokenType.FechaTupla);
 
-                return new SufixoIndice(indice);
-            }
-        }
-        #endregion
-        #region Literal
-        // <literal> ::= TEXTO_LITERAL | NUMERO_INTEIRO | NUMERO_REAL
-        Literal? Literal()
-        {
-            var token = TokenAtual;
-            switch (token.Tipo)
-            {
-                case TokenType.TextoLiteral:
-                case TokenType.NumeroInteiro:
-                case TokenType.NumeroReal:
-                    AvancarToken();
-                    return Posicionar(new Literal(token.Valor, token.Tipo), token);
-                default:
-                    RegistrarErro("Literal inválido", $"Esperado um valor literal (texto, inteiro ou real) e encontrado: ({TokenAtual.Tipo}) {TokenAtual.Lexema}");
-                    return null;
+                return new SufixoIndice(token, indice);
             }
         }
         #endregion

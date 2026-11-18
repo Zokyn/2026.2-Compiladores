@@ -209,7 +209,7 @@ namespace Interface
             rtbLinhas.Font = txtCodigo.Font;
             rtbLinhas.Text = string.Join("\n", Enumerable.Range(1, totalLinhas));
 
-            StringBuilder sb = new StringBuilder();
+            StringBuilder sb = new();
             for (int i = 1; i < totalLinhas; i++)
             {
                 sb.AppendLine(i.ToString());
@@ -383,6 +383,7 @@ namespace Interface
                 PreencheGridTokens();
                 PreencheArvoreSintatica();
                 ListaErrosSintaticos();
+
             }
             else
             {

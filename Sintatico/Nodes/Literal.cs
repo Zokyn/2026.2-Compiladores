@@ -2,7 +2,7 @@
 
 namespace Sintatico.Nodes
 {
-    public class Literal(string valor, TokenType tipo) : Node
+    public class Literal(Token token, string valor, TokenType tipo) : Node(token)
     {
         public TokenType Tipo { get; } = tipo | TokenType.TextoLiteral | TokenType.NumeroInteiro | TokenType.NumeroReal | TokenType.Booleano;
         public bool IsTexto => Tipo == TokenType.TextoLiteral;
