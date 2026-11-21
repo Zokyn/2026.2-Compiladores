@@ -53,44 +53,55 @@ namespace Sintatico
 
         #region Dados
         // <declaracoes> ::= <declaracao> <declaracoes> | ε 
-        // <declaracao>     ::= DADOS IDENTIFICADOR <dados> | ε
-        // <dados>          ::= <conjunto_dados> | <construtor> | ATRIBUIDOR <valor>
         private Declaracoes? Declaracoes()
         {
-            if (Verificar(TokenType.Componente)) return null;
+            if (!Verificar(TokenType.Dados)) return null;
 
-            var token = Consumir(TokenType.Dados, "declaração de dados");
+            var token = AvancarToken();
             Declaracoes declaracoes = Posicionar(new Declaracoes(token), token);
-            
-            //if (!Verificar(TokenType.Identificador)) return null;
-
             declaracoes.ListaDeclaracao.Add(Declaracao());
+
+            while (Verificar(TokenType.Dados))
+            {
+                AvancarToken();
+                declaracoes.ListaDeclaracao.Add(Declaracao());
+            }
 
             return declaracoes;
         }
-
+        #region Declaracao
+        // <declaracao>     ::= DADOS IDENTIFICADOR <dado> | ε
         private Declaracao Declaracao()
         {
             var token = Consumir(TokenType.Identificador, "identificador da declaração");
             var declaracao = new Declaracao(token, token.Valor);
 
+            // O identificador da declaração já foi consumido. O que segue é o corpo.
             if (Verificar(TokenType.Atribuidor))
             {
+                AvancarToken();
                 declaracao.Definicao = Valor();
+            }
+            else if (Verificar(TokenType.AbreTupla))
+            {
+                declaracao.Definicao = ConjuntoDado();
+            }
+            else if (Verificar(TokenType.AbreConstrutor))
+            {
+                declaracao.Definicao = Construtor();
             }
             else
             {
-                declaracao.Definicao = Dado();
+                RegistrarErro("Declaração de dado inválida",
+                    $"Esperado ':', conjunto ou construtor após '{token.Valor}', mas encontrado {Descrever(TokenAtual)}",
+                    token);
             }
-
 
             return declaracao;
         }
-        /*
-         * <dados>  ::= ATRIBUIDOR <valor> 
-                    | <conjunto_dados> 
-                    | <construtor>
-         */
+        #endregion
+        #region Dado
+        // <dado> ::= ATRIBUIDOR <valor> | <conjunto_dado> | <construtor>
         private Dado Dado()
         {
             var token = Consumir(TokenType.Identificador, "item de dados");
@@ -104,7 +115,7 @@ namespace Sintatico
             }
             else if (Verificar(TokenType.AbreTupla))
             {
-                item.Resto = Posicionar(ConjuntoDados(), token);
+                item.Resto = Posicionar(ConjuntoDado(), token);
             }
             else if (Verificar(TokenType.AbreConstrutor))
             {
@@ -118,15 +129,15 @@ namespace Sintatico
             return item;
         }
         /*
-         * <conjunto_dados>            ::= ABRE_TUPLA <itens_dados> FECHA_TUPLA
-         * <itens_dados>               ::= <item_dado> <mais_itens>
+         * <conjunto_dado>              ::= ABRE_TUPLA <itens_dados> FECHA_TUPLA
+         * <itens_dados>                ::= <item_dado> <mais_itens>
          * <mais_itens>                ::= SEPARADOR <item_dado> <mais_itens> | ε
          * <item_dado>                 ::= IDENTIFICADOR <resto_item_dado> | <literal>
          */
-        private ConjuntoDados ConjuntoDados()
+        private ConjuntoDado ConjuntoDado()
         {
             var token = Consumir(TokenType.AbreTupla, "bloco de dados");
-            var conjunto = Posicionar(new ConjuntoDados(token), token);
+            var conjunto = Posicionar(new ConjuntoDado(token), token);
 
             while (!Verificar(TokenType.FechaTupla) && !Verificar(TokenType.FimDeArquivo))
             {
@@ -173,13 +184,25 @@ namespace Sintatico
             ConsumirFechamento(TokenType.FechaConstrutor, "construtor");
             return construtor;
         }
+        #endregion
+        #endregion
+        /// <summary>
+        /// Verifica se o Token Type é um literal, sendo ele um dentre esses: 
+        /// <see cref="TokenType.TextoLiteral"/>, <see cref="TokenType.NumeroInteiro"/>, 
+        /// <see cref="TokenType.NumeroReal"/> e <see cref="TokenType.Booleano"/>
+        /// </summary>
+        /// <param name="tipo">Tipo a ser verficado</param>
+        /// <returns>Retorna true se for um literal (um dos TokenTypes descritos).</returns>
+        private static bool IsLiteral(TokenType tipo) =>
+           tipo is TokenType.TextoLiteral or TokenType.NumeroInteiro
+               or TokenType.NumeroReal or TokenType.Booleano;
         #region Argumento
         // <argumento>                 ::= <literal> | IDENTIFICADOR <resto_argumento> 
         //<mais_argumentos>           ::= SEPARADOR<argumento> <mais_argumentos> | ε
         //<resto_argumento>           ::= ATRIBUIDOR<valor> | <construtor> | <mais_acesso>
         private Argumento Argumento()
         {
-            if (TokenAtual.Tipo is TokenType.TextoLiteral or TokenType.NumeroReal or TokenType.NumeroInteiro)
+            if (IsLiteral(TokenAtual.Tipo))
             {
                 var literal = Consumir(TokenAtual.Tipo);
                 return Posicionar(new ArgumentoLiteral(literal), literal);
@@ -188,20 +211,23 @@ namespace Sintatico
             var identificador = Consumir(TokenType.Identificador, "argumento");
             var argumento = Posicionar(new Argumento(identificador), identificador);
 
-            // Argumento nomeado ex: `nome: "João"`
-            // ou argumento com construtor ex: `pessoa: Pessoa()`
             if (TokenAtual.Tipo == TokenType.Atribuidor)
             {
+                // aluno: "João" — argumento com nome. O nome já está no token do argumento.
                 AvancarToken();
-                argumento.Nome = identificador.Valor;
-                argumento.Resto.Add(Valor());
+                argumento.Nome = identificador.Valor; // <resto_valor> ::= <construtor> | <mais_acesso> 
+                argumento.Resto.Add(Valor()); // <valor> ::= <literal> | IDENTIFICADOR <resto_valor> 
             }
             else if (TokenAtual.Tipo == TokenType.AbreConstrutor)
             {
+                // aluno(nome: "João") — construtor de dado. O nome já está no token do argumento.
                 argumento.Resto.Add(Construtor());
-            } else
+            }
+            else
             {
-                argumento.Resto.Add(Acesso());
+                // pag-loja | item.nome | lista[1]
+                // O identificador já foi consumido; Acesso(token) só lê os sufixos.
+                argumento.Resto.Add(Acesso(identificador));
             }
 
             return argumento;
@@ -209,7 +235,6 @@ namespace Sintatico
 
         #endregion
 
-        #endregion
         #region Componente
         // <componente>                ::= COMPONENTE <nome_componente> <bloco_construtor> <bloco_componente_opcional>
         // <nome_componente>           ::= IDENTIFICADOR | ε
@@ -271,20 +296,18 @@ namespace Sintatico
          */
         private Valor Valor() 
         {
-            // Se não houver identificador, só pode ser um Valor Literal
-            if (!Verificar(TokenType.Identificador)) 
+            if (IsLiteral(TokenAtual.Tipo))
             {
-                // token do Literal
                 var token = Consumir(TokenAtual.Tipo);
-
-                return Posicionar(new Valor(token), token);
+                var literal = Posicionar(new Valor(token) { Conteudo = new Literal(token) }, token);
+                return literal;
             }
-            var identificador = Consumir(TokenType.Identificador, "valor");
 
-            var valor = Posicionar(Valor(), identificador);
+            var identificador = Consumir(TokenType.Identificador, "valor");
+            var valor = Posicionar(new Valor(identificador), identificador);
 
             if (TokenAtual.Tipo == TokenType.AbreConstrutor)
-                valor.Construtor = Construtor(identificador);
+                valor.Construtor = Construtor();
             else
                 valor.Acesso = Acesso(identificador);
 

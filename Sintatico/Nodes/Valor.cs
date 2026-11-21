@@ -5,12 +5,13 @@ namespace Sintatico.Nodes
 
     public class Valor(Token token) : Node(token)
     {
-        public Literal? Conteudo { get; set; } = new Literal(token) ?? null;
-        public Acesso Acesso { get; set; } = new(token);
-        public Construtor? Construtor { get; set; } = null;
-        public override string Descricao => Conteudo != null ? $"<valor> {Conteudo.Descricao}" :
-            ((Construtor != null ? $"{Construtor.Descricao}" : "") +
-            ((Acesso != null) ? $"{Acesso.Descricao}" : "")) +
-             $"<valor> {Conteudo}:";
+        public Literal? Conteudo { get; set; }
+        public Acesso? Acesso { get; set; }
+        public Construtor? Construtor { get; set; }
+        public override string Descricao =>
+            Conteudo != null ? $"<valor> {Conteudo.Descricao}" :
+            Construtor != null ? $"<valor> {Construtor.Descricao}" :
+            Acesso != null ? $"<valor> {Acesso.Descricao}" :
+            "<valor>";
     }
 }

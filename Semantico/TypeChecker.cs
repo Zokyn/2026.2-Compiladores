@@ -23,7 +23,7 @@ namespace Semantico
             {
 
                 // REGRA XX1: O documento deve se inicar com o bloco de declarações.
-                if (filho is not Declaracoes) Erros.Add(new ErroSemantico("Primeiro nó deve ser uma declaração", "O primeiro nó do documento deve ser restrito às declarações.", filho.Linha, filho.Coluna));
+                //if (filho is not Declaracoes) Erros.Add(new ErroSemantico("Primeiro nó deve ser uma declaração", "O primeiro nó do documento deve ser restrito às declarações.", filho.Linha, filho.Coluna));
 
                 Declaracoes? declaracoes = filho as Declaracoes;
 
@@ -34,7 +34,7 @@ namespace Semantico
                     _noAtual = declaracao.Definicao;
                     switch (_noAtual)
                     {
-                        case ConjuntoDados conjunto:
+                        case ConjuntoDado conjunto:
                             break;
                         case Construtor construtor:
                             break;
