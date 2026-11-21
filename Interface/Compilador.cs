@@ -431,12 +431,16 @@ namespace Interface
         }
         private void PreencheTableSimbolos()
         {
+            if (_result?.Arvore is not Documento documento)
+            {
+                tlpSimbolos.DataSource = null;
+                return;
+            }
+
             var typeChecker = new TypeChecker();
-            typeChecker.Analisar(_result?.Arvore);
+            typeChecker.Analisar(documento);
 
-            var tabela = typeChecker.Simbolos;
-
-            tlpSimbolos.DataSource = tabela
+            tlpSimbolos.DataSource = typeChecker.Simbolos
                 .Select(simbolo => new ItemSimbolo(simbolo))
                 .ToList();
         }

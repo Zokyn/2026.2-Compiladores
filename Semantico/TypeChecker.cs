@@ -13,6 +13,7 @@ namespace Semantico
         {
             // Lê o no raiz da árvore 
             LerDeclaracoes(documento);
+            ProcessaComponentes(documento);
             ListaErros();
             ListaSimbolos();
         }
@@ -62,7 +63,7 @@ namespace Semantico
                             {
                                 var tipo = Utils.GetPrimitivoFromLiteral(valor.Conteudo!);
                                 Simbolos.Add(
-                                    new Simbolo(declaracao.Identificador, valor.Descricao, Primitivo.Texto, valor.Linha, valor.Coluna));
+                                    new Simbolo(declaracao.Identificador, valor, tipo));
                                 break;
                             }
                             catch (ErroSemantico e)
@@ -75,7 +76,19 @@ namespace Semantico
                 }
             }
         }
-        
+        private void ProcessaComponentes(Documento documento)
+        {
+            foreach (Node filho in documento.Corpo)
+                if (filho is Componente componente)
+                    ProcessaComponente(componente);
+        }
+
+        private void ProcessaComponente(Componente componente)
+        {
+            foreach (Node filho in componente.Corpo)
+                if (filho is Componente aninhado)
+                    ProcessaComponente(aninhado);
+        }
         private void ListaErros()
         {
             foreach (ErroSemantico erro in Erros)
@@ -86,30 +99,10 @@ namespace Semantico
         
         private void ListaSimbolos()
         {
-            foreach (Simbolo simbol in Simbolos)
+            foreach (Simbolo simbolo in Simbolos)
             {
-                Console.WriteLine(simbol.Identificador + " : " + simbol.Tipo);
+                Console.WriteLine(simbolo.Identificador + " : " + simbolo.Tipo);
             }
         }
-
-
-    }
-
-    public class Simbolo(string identificador, string valor, Primitivo tipo, int linha, int coluna)
-    {
-        public string Identificador { get; } = identificador;
-        public string Valor { get; set; } = valor;
-        public Primitivo Tipo { get; } = tipo;
-        public int Linha { get; } = linha;
-        public int Coluna { get; } = coluna;
-    }
-    public enum Primitivo
-    {
-        Texto,
-        Inteiro,
-        Real,
-        Booleano,
-        Componente,
-        ErroSemantico
     }
 }
