@@ -207,30 +207,37 @@ namespace Sintatico
                 var literal = Consumir(TokenAtual.Tipo);
                 return Posicionar(new ArgumentoLiteral(literal), literal);
             }
-
+                
             var identificador = Consumir(TokenType.Identificador, "argumento");
-            var argumento = Posicionar(new Argumento(identificador), identificador);
+            var restoArgumento = RestoArgumento();
+
+            return Acesso(identificador) is Acesso acesso ? Posicionar(new Argumento(identificador) { Resto = [acesso] }, identificador) : restoArgumento;
+        }
+        private Argumento RestoArgumento()
+        {
+            var valor = Consumir(TokenType.Atribuidor, "atribuidor de argumento nomeado");
+            var restoArgumento = Posicionar(new Argumento(valor), valor);
 
             if (TokenAtual.Tipo == TokenType.Atribuidor)
             {
                 // aluno: "João" — argumento com nome. O nome já está no token do argumento.
                 AvancarToken();
-                argumento.Nome = identificador.Valor; // <resto_valor> ::= <construtor> | <mais_acesso> 
-                argumento.Resto.Add(Valor()); // <valor> ::= <literal> | IDENTIFICADOR <resto_valor> 
+                restoArgumento.Nome = valor.Valor; // <resto_valor> ::= <construtor> | <mais_acesso> 
+                restoArgumento.Resto.Add(Valor()); // <valor> ::= <literal> | IDENTIFICADOR <resto_valor> 
             }
             else if (TokenAtual.Tipo == TokenType.AbreConstrutor)
             {
                 // aluno(nome: "João") — construtor de dado. O nome já está no token do argumento.
-                argumento.Resto.Add(Construtor());
+                restoArgumento.Resto.Add(Construtor());
             }
             else
             {
                 // pag-loja | item.nome | lista[1]
                 // O identificador já foi consumido; Acesso(token) só lê os sufixos.
-                argumento.Resto.Add(Acesso(identificador));
+                restoArgumento.Resto.Add(Acesso(valor));
             }
 
-            return argumento;
+            return restoArgumento;
         }
 
         #endregion
