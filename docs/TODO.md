@@ -1,0 +1,18 @@
+- [ ] Definição da Linguagem
+  - [ ] Revisar condições
+  - [ ] Revisar comparaçãoes
+  - [ ] Revisar iterações
+  - [ ] Definir controles 
+- [ ] Sintatico
+  - [ ] Criar regras de produções
+    - [ ] Para (controle de iteração)
+    - [ ] Enquanto (controle de iteração)
+    - [ ] Se (condicional)
+    - [ ] Então (condicional)
+    - [ ] Senão (condicional)
+    - [ ] Dentre/*switch* (condicional)
+  - [ ] Testar Regras
+- [ ] Semantico
+  - [ ] Estudar como estuturas de controle são preenchida na tabela de simbolos
+  - [ ] Definir regras de atribuição aos simbolos
+  - [ ] 
