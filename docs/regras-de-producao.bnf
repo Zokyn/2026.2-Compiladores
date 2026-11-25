@@ -34,15 +34,15 @@ do tipo Controle cujo Valor é a própria palavra.
 # Ex.: `dados turma <dados>` 
 
 <declaracoes>               ::= <declaracao> <declaracoes> | ε 
-<declaracao>                ::= DADOS IDENTIFICADOR <dados>
-<dados>                     ::= ATRIBUIDOR <valor> 
-                              | <conjunto_dados> 
+<declaracao>                ::= DADOS IDENTIFICADOR <dado>
+<dado>                      ::= ATRIBUIDOR <valor> 
+                              | <conjunto_dado> 
                               | <construtor>
 
-# Conjunto de Dados
+# Conjunto de Dado
 # Ex.: ["abobóra", "tomate", "maçã"] ou [aluno(turma, matricula, nota), aluno(...), ...]
 
-<conjunto_dados>            ::= ABRE_TUPLA <itens_dados> FECHA_TUPLA
+<conjunto_dado>            ::= ABRE_TUPLA <itens_dados> FECHA_TUPLA
 <itens_dados>               ::= <item_dado> <mais_itens>
 <mais_itens>                ::= SEPARADOR <item_dado> <mais_itens> | ε
 <item_dado>                 ::= IDENTIFICADOR <resto_item_dado> 
@@ -53,19 +53,30 @@ do tipo Controle cujo Valor é a própria palavra.
 
 # Componentes
 
+# Em <componente>, um token decide a forma:
+#   IDENTIFICADOR  → nome de fora, o construtor vem em seguida.  pagina pag-notas("Notas")
+#   ABRE_CONSTRUTOR → sem nome de fora.                          pagina("pag-teste", "Teste")
+# ambos são aceitos, uma vez que o nome dentro é declarado como atributo "identificador".
 <componente>                ::= COMPONENTE <nome_componente> <construtor> <bloco_componente_opc>
 <nome_componente>           ::= IDENTIFICADOR | ε
 
 # Construtor
 
-<construtor>                ::= ABRE_CONSTRUTOR <lista_argumentos> FECHA_CONSTRUTOR
-<lista_argumentos>          ::= <argumento> <mais_argumentos> | ε
+<construtor>                ::= ABRE_CONSTRUTOR <argumentos> FECHA_CONSTRUTOR
+<argumentos>                ::= <argumento> <mais_argumentos> | ε
 
-# Argumento 
+# Argumentos
+
+# O identificador de <argumento> já foi consumido antes de <resto_argumento>.
+# <mais_acesso> inclui ε, então um identificador sozinho é um acesso sem sufixo:
+#   pag-loja          "Clicar"          acao: abrirPopUp
+#   titulo: item.nome aluno(nome: "João")
+# <construtor> aqui é construtor de dado (aluno(...)), não um COMPONENTE.
+# Componente dentro de construtor não entra nesta produção: o filho fica no bloco { }.
 
 <argumento>                 ::= <literal> | IDENTIFICADOR <resto_argumento> 
 <mais_argumentos>           ::= SEPARADOR <argumento> <mais_argumentos> | ε
-<resto_argumento>           ::= ATRIBUIDOR <valor> | <construtor> | <mais_acesso>
+<resto_argumento>           ::= ATRIBUIDOR <valor> | <resto_valor>
 
 # Bloco Componente
 
@@ -111,4 +122,4 @@ do tipo Controle cujo Valor é a própria palavra.
 <indice>                    ::= NUMERO_INTEIRO | IDENTIFICADOR
 
 # Literal 
-<literal>                   ::= TEXTO_LITERAL | NUMERO_INTEIRO | NUMERO_REAL
+<literal>                   ::= TEXTO_LITERAL | NUMERO_INTEIRO | NUMERO_REAL | BOOLEANO
