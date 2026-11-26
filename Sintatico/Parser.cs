@@ -123,7 +123,7 @@ namespace Sintatico
             }
             else
             {
-                RegistrarErro("Declaração de dado inválida", $"Esperado um valor, conjunto de dados ou construtor, mas encontrado {Descrever(TokenAtual)}", token);
+                RegistrarErro("Declaração de dado inválida", $"${identificador} não possui estrutura.\n Esperado um valor, conjunto de dados ou construtor, mas encontrado {Descrever(TokenAtual)}", token);
             }
 
             return item;
@@ -175,7 +175,7 @@ namespace Sintatico
                 construtor.Argumentos.Add(argumento);
                 while (Verificar(TokenType.Separador))
                 {
-                    AvancarToken();
+                    Consumir(TokenType.Separador, "Separador de Argumenttos");
                     var maisArgumento = Argumento();
                     construtor.Argumentos.Add(maisArgumento);
                 }
@@ -202,6 +202,7 @@ namespace Sintatico
         //<resto_argumento>           ::= ATRIBUIDOR<valor> | <construtor> | <mais_acesso>
         private Argumento Argumento()
         {
+            // argumentos literais
             if (IsLiteral(TokenAtual.Tipo))
             {
                 var literal = Consumir(TokenAtual.Tipo);
@@ -209,35 +210,42 @@ namespace Sintatico
             }
                 
             var identificador = Consumir(TokenType.Identificador, "argumento");
-            var restoArgumento = RestoArgumento();
 
-            return Acesso(identificador) is Acesso acesso ? Posicionar(new Argumento(identificador) { Resto = [acesso] }, identificador) : restoArgumento;
+            // argumentos posicionais que são um identificador
+            if (!Verificar(TokenType.Atribuidor)) return new Argumento(identificador);
+            
+            // argumentos nomeados que podem ser <valor> | <identificador> | <acesso>
+            Consumir(TokenType.Atribuidor, "atribuidor de argumento nomeado");
+            var argumento = new Argumento(identificador)
+            {
+                Nome = identificador.Lexema
+            };
+
+            var restoArgumento = RestoArgumento(argumento);
+
+            return restoArgumento;
         }
-        private Argumento RestoArgumento()
+        private Argumento RestoArgumento(Argumento argumento)
         {
-            var valor = Consumir(TokenType.Atribuidor, "atribuidor de argumento nomeado");
-            var restoArgumento = Posicionar(new Argumento(valor), valor);
-
             if (TokenAtual.Tipo == TokenType.Atribuidor)
             {
                 // aluno: "João" — argumento com nome. O nome já está no token do argumento.
                 AvancarToken();
-                restoArgumento.Nome = valor.Valor; // <resto_valor> ::= <construtor> | <mais_acesso> 
-                restoArgumento.Resto.Add(Valor()); // <valor> ::= <literal> | IDENTIFICADOR <resto_valor> 
+                argumento.Valor = TokenAtual.Valor; // <resto_valor> ::= <construtor> | <mais_acesso> 
             }
             else if (TokenAtual.Tipo == TokenType.AbreConstrutor)
             {
                 // aluno(nome: "João") — construtor de dado. O nome já está no token do argumento.
-                restoArgumento.Resto.Add(Construtor());
+                argumento.Resto.Add(Construtor());
+                return argumento;
             }
-            else
-            {
-                // pag-loja | item.nome | lista[1]
-                // O identificador já foi consumido; Acesso(token) só lê os sufixos.
-                restoArgumento.Resto.Add(Acesso(valor));
-            }
+            
+            // pag-loja | item.nome | lista[1]
+            // O identificador já foi consumido e é o nome do argumento; esse valor é usado como placeholder
+            argumento.Valor ??= argumento.Nome;
+            argumento.Resto.Add(Valor());
 
-            return restoArgumento;
+            return argumento;
         }
 
         #endregion
@@ -287,8 +295,8 @@ namespace Sintatico
         private Componente? Elemento()
         {
             if (Verificar(TokenType.Componente)) return Componente();
-            //if (VerificarControle("para") || VerificarControle("enquanto")) return Iteracao();
-            //if (VerificarControle("se")) return Condicional();
+            if (VerificarControle("para") || VerificarControle("enquanto")) return null; //Iteracao();
+            if (VerificarControle("se")) return null; //Condicional();
 
             RegistrarErro("Esperado componente ou controle.", $"Esperado componente, 'para', 'enquanto' ou 'se', " +
                 $"mas encontrado {Descrever(TokenAtual)}");
@@ -306,27 +314,25 @@ namespace Sintatico
             if (IsLiteral(TokenAtual.Tipo))
             {
                 var token = Consumir(TokenAtual.Tipo);
-                var literal = Posicionar(new Valor(token) { Conteudo = new Literal(token) }, token);
+                var literal = Posicionar(new Valor(token) { Literal = new Literal(token) }, token);
                 return literal;
             }
 
             var identificador = Consumir(TokenType.Identificador, "valor");
+
             var valor = Posicionar(new Valor(identificador), identificador);
+            
+            if (TokenAtual.Tipo == TokenType.Acesso || TokenAtual.Tipo == TokenType.AbreTupla)
+            {
+                valor.Acesso = Acesso(identificador);
+            }
 
             if (TokenAtual.Tipo == TokenType.AbreConstrutor)
                 valor.Construtor = Construtor();
-            else
-                valor.Acesso = Acesso(identificador);
 
             return valor;
         }
         #region Acesso
-        Acesso Acesso()
-        {
-            // Captura token identificador 
-            Token token = Consumir(TokenType.Identificador, "identificador do acesso");
-            return Acesso(token);
-        }
         Acesso Acesso(Token origem)
         {
             // Atibui o identificador ao acesso, sendo o identificador a origem do acesso
@@ -389,7 +395,7 @@ namespace Sintatico
         {
             if (Verificar(esperado)) return AvancarToken();
 
-            RegistrarErro($"Esperado {Nome(esperado)}" +
+            RegistrarErro($"Não foi possível consumir token. Esperado {Nome(esperado)}" +
                 (contexto != null ? $" em {contexto}" : "") +
                 $", mas encontrado {Descrever(TokenAtual)}");
             return TokenAtual;

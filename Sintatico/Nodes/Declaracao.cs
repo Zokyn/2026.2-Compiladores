@@ -1,4 +1,5 @@
-﻿using Lexico;
+﻿using Core;
+using Lexico;
 namespace Sintatico.Nodes
 {
     public class Declaracoes(Token token) : Node(token)
@@ -8,10 +9,10 @@ namespace Sintatico.Nodes
         public override IEnumerable<Node> Filhos => ListaDeclaracao;
 
     }
-    // <declaracao> ::= "dados" IDENTIFICADOR <dados>
-    // <dados> ::= <conjunto_dados> | <construtor> | ATRIBUIDOR <valor>
     public class Declaracao(Token token, string identificador) : Node(token)
     {
+        public string? Valor { get; set; } = null; 
+        public TiposPrimitivos? Tipo { get; set; } = null;
         public string Identificador { get; set; } = identificador;
         public Node Definicao { get; set; } = new Invalido(token);
         public override string Descricao => $"<declaracao> {Identificador}";
