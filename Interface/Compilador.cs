@@ -15,6 +15,7 @@ namespace Interface
         private string _filename { get; set; } = "";
         private string _codigofonte { get; set; } = string.Empty;
         private List<Token>? _tokens { get; set; } = null;
+        private List<ErroLexico> _errosLexicos { get; set; } = new();
         private ResultadoParser? _result { get; set; } = null;
 
         public List<ErroSintatico>? ListaErros => _result?.Erros;
@@ -177,10 +178,17 @@ namespace Interface
             if (string.IsNullOrEmpty(_codigofonte)) return null;
 
             var lexer = new Lexer(_codigofonte);
+            try
+            {
+                List<Token> tokens = lexer.Tokenizar();
+                return tokens;
+            } 
+            catch (ErroLexico exl)
+            {
+                _errosLexicos.Add(exl);
+            }
+            return null;
 
-            List<Token> tokens = lexer.Tokenizar();
-
-            return tokens;
         }
 
         // PREENCHIMENTO DE CONTROLES E RESPOSIVIDADE
@@ -195,9 +203,9 @@ namespace Interface
         }
         private void PreencheEstruturasControle()
         {
+            EscreveTextoCodigo();
             if (_tokens != null)
             {
-                EscreveTextoCodigo();
                 EscreveContadorLinhas();
                 PreencheGridTokens();
                 PreencheArvoreSintatica();
@@ -206,6 +214,8 @@ namespace Interface
             }
             else
             {
+                txtCurrentToken.Text = null;
+                lblCurrentTokenTypeLink.Text = null;
                 dgvTokens.DataSource = null;
                 treeParser.Nodes.Clear();
                 lstErrosSintaticos.Items.Clear();

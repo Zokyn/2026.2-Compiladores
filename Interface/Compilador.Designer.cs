@@ -565,7 +565,6 @@
         }
 
         #endregion
-        private Label lblFilePath;
         private SplitContainer splitContainer1;
         private DataGridView dgvTokens;
         private TableLayoutPanel tableLayoutPanel1;
