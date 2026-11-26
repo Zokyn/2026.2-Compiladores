@@ -6,26 +6,26 @@ dados turma [
 
 dados disciplina: "Estrutura de Dados"
 
-dados professor(nome: "Roberto Carlos", matricula 00002130, disciplina)
+dados professor(nome: "Roberto Carlos", matricula: 00002130, disciplina)
 
-dados sala {
+dados sala(
   turma: turma, 
   professor: professor,
   disciplina: disciplina,
-  semestre: "2026.2",
-}
+  semestre: "2026.2"
+)
 
 pagina pag-notas-finais("Notas") {
-  secao(sec-notas, "Notas Finais") {
+  secao sec-notas("Notas Finais") {
     para aluno em turma {
       cartao(titulo: aluno.notaFinal, texto: aluno.nome) {
-        se aluno.notaFinal > 7.0 {
+        se aluno.reprovado {
           selo("REPROVADO")
         }
       }
     } 
   }
-  secao(sec-resumo) {
+  secao sec-resumo() {
     cartao(texto: ["Materia: ", sala.disciplina, " ", sala.semestre]),
     cartao(texto: ["<b>Alunos Matriculados</b>: ", sala.turma.contagem])
   }
