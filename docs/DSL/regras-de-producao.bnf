@@ -62,8 +62,8 @@ do tipo Controle cujo Valor é a própria palavra.
 
 # Construtor
 
-<construtor>                ::= ABRE_CONSTRUTOR <argumentos> FECHA_CONSTRUTOR
-<argumentos>                ::= <argumento> <mais_argumentos> | ε
+<construtor>                ::= ABRE_CONSTRUTOR <lista_argumentos> FECHA_CONSTRUTOR
+<lista_argumentos>                ::= <argumento> <mais_argumentos> | ε
 
 # Argumentos
 
@@ -76,7 +76,7 @@ do tipo Controle cujo Valor é a própria palavra.
 
 <argumento>                 ::= <literal> | IDENTIFICADOR <resto_argumento> 
 <mais_argumentos>           ::= SEPARADOR <argumento> <mais_argumentos> | ε
-<resto_argumento>           ::= ATRIBUIDOR <valor> | <resto_valor>
+<resto_argumento>           ::= ATRIBUIDOR <valor> | <mais_acesso>
 
 # Bloco Componente
 

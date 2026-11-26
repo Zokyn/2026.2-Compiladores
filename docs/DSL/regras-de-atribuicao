@@ -1,0 +1,45 @@
+<declaracoes-0> -> <declaracao> <declaracoes-1>
+- <declaracao>.escopo = <declaracoes-0>.escopo
+- <declaracoes-1>.escopo = <declaracoes-0>.escopo
+
+<declaracoes-0> -> `null`
+Nenhum
+
+<declaracao> -> DADOS IDENTIFICADOR <dado>
+- <dado>.escopo = <declaracao>.escopo
+
+<dado> -> ATRIBUIDOR <valor>
+- <dado>.categoria = (EnumCategoria) Categoria.PRIMITIVO
+- <dado>.valor = <valor>.valor
+- <dado>.escopo = declaracao.escopo
+
+<dado> -> <conjunto_dado> 
+- <dado>.categoria = (EnumCategoria) Categoria.CONJUNTO
+- <dado>.escopo = <declaracao>.escopo
+- <dado>.valor = <dado>.valor
+- <dado>.tipo = <Construtor>.nome + <Construtor>.atributos
+
+<lista_argumentos> -> <argumento> <mais_argumento> 
+<mais_argumento> -> SEPARADOR <argumento> | `null`
+<sufixo> -> ...
+<construtor> -> ABRE_CONSTRUTOR <lista_argumentos> FECHA_CONSTRUTOR
+- <construtor>.atributos -> lista_argumentos.argumentos
+- <lista_argumentos>.argumentos.add(argumento)
+
+
+<resto_argumento> -> ATRIBUIDOR <valor> | <mais_acesso>
+<mais_acesso>               ::= <sufixo> <mais_acesso> | ε
+<argumento> -> <literal> 
+- <argumento>.nome -> `null`
+- <argumento>.valor -> <literal>.valor
+- <argumento>.tipo -> <literal>.tipo
+- <argumento>.categoria -> (EnumCategoria) Categoria.P
+
+
+<argumento> -> IDENTIFICADOR ATRIBUIDOR <valor>
+- <argumento>.nome -> (string) IDENTIFICADOR.Lexema
+- <argumento>.valor -> <valor>.valor
+- <argumento>.tipo -> <valor>.tipo
+- <argumento>.categoria -> 
+
+<argumento> -> IDENTIFICADOR <mais_acesso>
