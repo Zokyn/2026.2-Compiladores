@@ -9,6 +9,7 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\Core\Core.csproj" />
     <ProjectReference Include="..\Lexico\Lexico.csproj" />
     <ProjectReference Include="..\Semantico\Semantico.csproj" />
     <ProjectReference Include="..\Sintatico\Sintatico.csproj" />

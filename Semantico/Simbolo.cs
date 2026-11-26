@@ -1,10 +1,5 @@
-﻿using Sintatico.Nodes;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
+﻿using Core;
+using Sintatico.Nodes;
 namespace Semantico
 {
     public class Simbolo(string identificador, string valor, TiposPrimitivos tipo, int linha, int coluna)
@@ -18,14 +13,5 @@ namespace Semantico
             : this(identificador, valor.Conteudo?.Valor ?? throw new ArgumentNullException(nameof(valor.Conteudo)), tipo, valor.Linha, valor.Coluna)
         {
         }
-    }
-    public enum TiposPrimitivos
-    {
-        Texto,
-        Inteiro,
-        Real,
-        Booleano,
-        Componente,
-        ErroSemantico
     }
 }

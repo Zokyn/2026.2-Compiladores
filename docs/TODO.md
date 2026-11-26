@@ -1,4 +1,4 @@
-- [ ] Definição da Linguagem
+- [ ] *Futuramente* Definição da Linguagem
   - [ ] Revisar condições
   - [ ] Revisar comparaçãoes
   - [ ] Revisar iterações
@@ -10,9 +10,35 @@
     - [ ] Se (condicional)
     - [ ] Então (condicional)
     - [ ] Senão (condicional)
-    - [ ] Dentre/*switch* (condicional)
+    - [ ] Dentre/**switch** (condicional)
   - [ ] Testar Regras
 - [ ] Semantico
-  - [ ] Estudar como estuturas de controle são preenchida na tabela de simbolos
-  - [ ] Definir regras de atribuição aos simbolos
-  - [ ] 
+  - [ ] *Futuramente* Estudar como estuturas de controle são preenchida na tabela de simbolos
+  
+  
+# 26/11 
+
+- [ ] Definir regras de atribuição aos simbolos
+    - [x] Declaracoes
+    - [x] Declaracao
+    - [ ] Dado
+    - [ ] Componente
+    - [ ] Construtor
+    - [ ] Argumento
+- [ ] Criar enums para Tipos Primitivos e Categorias de Simbolos
+    - [ ] EnumCategorias
+      - [ ] Primitivo
+      - [ ] Lista
+      - [ ] Objeto (componente/dado)
+      - [ ] Erro
+    - [ ] EnumPrimitivos
+      - [ ] Texto
+      - [ ] Inteiro
+      - [ ] Real
+      - [ ] Booleano
+      - [ ] *Futuramente* adicionar
+        - [ ] Cor (rgb, presetadas, nomeadas)
+        - [ ] Alinhamento (vertical/horizontal)
+        - [ ] Estilo de borda
+        - [ ] Font
+        - [ ] Padrões de Design

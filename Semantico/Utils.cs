@@ -1,11 +1,6 @@
-﻿using Lexico;
+﻿using Core;
+using Lexico;
 using Sintatico.Nodes;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
 namespace Semantico
 {
     internal class Utils
