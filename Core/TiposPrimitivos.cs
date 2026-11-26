@@ -6,8 +6,6 @@
         Inteiro,
         Real,
         Booleano,
-        Componente,
         ErroSemantico
     }
-
 }
