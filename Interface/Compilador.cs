@@ -268,6 +268,7 @@ namespace Interface
         /// <param name="tokens">Lista read-only preenchida ou não de Tokens a serem convertidos para TokenLinha.</param>
         private void PreencheGridTokens()
         {
+            dgvTokens.DataSource = null;
             dgvTokens.Rows.Clear();
 
             if (_tokens == null || _tokens.Count < 0) return;
