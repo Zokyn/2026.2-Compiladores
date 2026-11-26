@@ -53,7 +53,7 @@ namespace Semantico
                                 Erros.Add(new ErroSemantico("Declaração não poder ser acesso", $"A declaração '{declaracao.Descricao}' não pode ser um acesso.", valor.Linha, valor.Coluna));
                                 break;
                             }
-                            if (valor.Construtor == null && valor.Acesso == null && valor.Conteudo == null)
+                            if (valor.Construtor == null && valor.Acesso == null && valor.Literal == null)
                             {
                                 Erros.Add(new ErroSemantico("Declaracao não possui conteúdo", $"A declaração '{declaracao.Descricao}' não possui um conteúdo válido.", valor.Linha, valor.Coluna));
                                 break;
@@ -61,9 +61,8 @@ namespace Semantico
 
                             try 
                             {
-                                var tipo = Utils.GetPrimitivoFromLiteral(valor.Conteudo!);
-                                Simbolos.Add(
-                                    new Simbolo(declaracao.Identificador, valor, tipo));
+                                var tipo = Utils.GetPrimitivoFromLiteral(valor.Literal!);
+                                //Simbolos.Add(new Simbolo(declaracao));
                                 break;
                             }
                             catch (ErroSemantico e)
