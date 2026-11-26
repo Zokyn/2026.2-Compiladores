@@ -58,8 +58,8 @@
             txtErroBox = new TextBox();
             tabSemantico = new TabPage();
             menuStrip1 = new MenuStrip();
-            smiEditar = new ToolStripMenuItem();
-            smiEditarFilename = new ToolStripMenuItem();
+            smiArquivos = new ToolStripMenuItem();
+            smiArquivosFilename = new ToolStripMenuItem();
             tlpSimbolos = new DataGridView();
             ((System.ComponentModel.ISupportInitialize)splitContainer1).BeginInit();
             splitContainer1.Panel1.SuspendLayout();
@@ -485,26 +485,26 @@
             // 
             // menuStrip1
             // 
-            menuStrip1.Items.AddRange(new ToolStripItem[] { smiEditar });
+            menuStrip1.Items.AddRange(new ToolStripItem[] { smiArquivos });
             menuStrip1.Location = new Point(0, 0);
             menuStrip1.Name = "menuStrip1";
             menuStrip1.Size = new Size(1120, 24);
             menuStrip1.TabIndex = 8;
             menuStrip1.Text = "menuStrip1";
             // 
-            // smiEditar
+            // smiArquivos
             // 
-            smiEditar.DropDownItems.AddRange(new ToolStripItem[] { smiEditarFilename });
-            smiEditar.Name = "smiEditar";
-            smiEditar.Size = new Size(49, 20);
-            smiEditar.Text = "Editar";
+            smiArquivos.DropDownItems.AddRange(new ToolStripItem[] { smiArquivosFilename });
+            smiArquivos.Name = "smiArquivos";
+            smiArquivos.Size = new Size(49, 20);
+            smiArquivos.Text = "Arquivos";
             // 
-            // smiEditarFilename
+            // smiArquivosFilename
             // 
-            smiEditarFilename.Name = "smiEditarFilename";
-            smiEditarFilename.Size = new Size(215, 22);
-            smiEditarFilename.Text = "Caminho do Código-fonte";
-            smiEditarFilename.Click += smiEditarFilename_Click;
+            smiArquivosFilename.Name = "smiArquivosFilename";
+            smiArquivosFilename.Size = new Size(215, 22);
+            smiArquivosFilename.Text = "Abrir Código-fonte";
+            smiArquivosFilename.Click += smiArquivosFilename_Click;
             // 
             // tlpSimbolos
             // 
@@ -570,8 +570,8 @@
         private TableLayoutPanel tableLayoutPanel1;
         private Label lblTokenAtual;
         private MenuStrip menuStrip1;
-        private ToolStripMenuItem smiEditar;
-        private ToolStripMenuItem smiEditarFilename;
+        private ToolStripMenuItem smiArquivos;
+        private ToolStripMenuItem smiArquivosFilename;
         private FlowLayoutPanel flwFileOpen;
         private Button btnAbrirCodigo;
         private TextBox txtFilePath;

@@ -11,6 +11,7 @@ namespace Interface
 {
     public partial class Compilador : Form
     {
+        private const string PATH_CODE_EXAMPLES = @"docs\code";
         private string _root { get; set; } = "./";
         private string _filename { get; set; } = "";
         private string _codigofonte { get; set; } = string.Empty;
@@ -124,7 +125,7 @@ namespace Interface
             {
                 if (dir.GetFiles("*.sln").Length > 0)
                 {
-                    return dir.FullName;
+                    return dir.FullName + @"\" + PATH_CODE_EXAMPLES;
                 }
                 dir = dir.Parent;
             }
@@ -457,7 +458,7 @@ namespace Interface
 
         // EVENTOS 
         /// <summary>Abre o Explorar de Arquivos pelo SubMenuItem smiEditarFilename.</summary>
-        private void smiEditarFilename_Click(object sender, EventArgs e)
+        private void smiArquivosFilename_Click(object sender, EventArgs e)
         {
             _tokens = null;
             if (!AbreExplorarCodigo()) return;
