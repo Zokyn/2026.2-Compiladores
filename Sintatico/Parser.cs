@@ -41,12 +41,13 @@ namespace Sintatico
             var declaracoes = Declaracoes();
             if (declaracoes != null)
                 documento.Corpo.Add(declaracoes);
-            if (_emPanico) AvancarAte(TokenType.Dados, TokenType.Componente);
+            if (_emPanico) AvancarAte(TokenType.Dados, TokenType.Pagina,
+                TokenType.Seccao, TokenType.Cartao, TokenType.Botao, TokenType.Selo);
 
             documento.Corpo.Add(Componente());
 
             if (!Verificar(TokenType.FimDeArquivo))
-                RegistrarErro($"Esperado fim de arquivo após o componente raiz, mas encontrado {Descrever(TokenAtual)}");
+                RegistrarErro("Fim de Arquivo não encontrado.", $"Esperado fim de arquivo após o componente raiz, mas encontrado {Descrever(TokenAtual)}");
 
             return documento;
         }
@@ -256,7 +257,7 @@ namespace Sintatico
         // <bloco_componente_opcional> ::= <bloco_componente> | ε
         private Componente Componente()
         {
-            var token = Consumir(TokenType.Componente, "componente");
+            var token = ConsumirComponente("componente");
             var componente = Posicionar(new Componente(token) { Tipo = token.Valor }, token);
 
             if (Verificar(TokenType.Identificador))
@@ -294,11 +295,11 @@ namespace Sintatico
         // <elemento> ::= <componente> | <iteracao> | <condicional>
         private Componente? Elemento()
         {
-            if (Verificar(TokenType.Componente)) return Componente();
-            if (VerificarControle("para") || VerificarControle("enquanto")) return null; //Iteracao();
-            if (VerificarControle("se")) return null; //Condicional();
+            if (VerificarComponente()) return Componente();
+            if (TokenAtual.Tipo is TokenType.Para or TokenType.Por or TokenType.Enquanto) return null; //Iteracao();
+            if (Verificar(TokenType.Se)) return null; //Condicional();
 
-            RegistrarErro("Esperado componente ou controle.", $"Esperado componente, 'para', 'enquanto' ou 'se', " +
+            RegistrarErro("Elemento incorrento.", $"Esperado componente ou controle " +
                 $"mas encontrado {Descrever(TokenAtual)}");
             return null;
         }
@@ -365,7 +366,7 @@ namespace Sintatico
         #endregion
         #endregion Valor
         #endregion
-        // ---------------------------------------------------------------- Auxiliares
+        #region Auxiliares
         /// <summary>Consome o token atual, que era esperado pela gramática, e sai do modo pânico.</summary>
         private Token AvancarToken()
         {
@@ -383,8 +384,18 @@ namespace Sintatico
         /// <summary>Verifica se o TokenAtual é to TokenType passado como parâmetro.</summary>
         private bool Verificar(TokenType tipo) => !FimDeTokens && TokenAtual.Tipo == tipo;
         /// <summary>Verifica se o TokenAtual é o controle passado como string palavra.</summary>
-        private bool VerificarControle(string palavra) =>
-            Verificar(TokenType.Controle) && TokenAtual.Valor == palavra;
+        private bool VerificarComponente() => !FimDeTokens && Utils.IsComponente(TokenAtual.Tipo);
+        private Token ConsumirComponente(string? contexto = null)
+        {
+            if (VerificarComponente()) return AvancarToken();
+
+            RegistrarErro($"Não foi possível consumir token. Esperado componente (página, seção, botão, etc.)" +
+                (contexto != null ? $" em {contexto}" : "") +
+                $", mas encontrado {Descrever(TokenAtual)}");
+            return TokenAtual;
+        } 
+        
+        private bool VerificarControle() => !FimDeTokens && Utils.IsControle(TokenAtual.Tipo);
         /// <summary>
         /// Consome o TokenAtual, comparando, com o método <see cref="Verificar(TokenType)"/>,
         /// com o TokenType esperado e se for verdade, avança o Token, caso contrário, 
@@ -407,7 +418,7 @@ namespace Sintatico
         /// <returns><see cref="TokenType"/> TokenAtual do Parser.</returns>
         private Token ConsumirControle(string palavra)
         {
-            if (VerificarControle(palavra)) return AvancarToken();
+            if (Verificar(palavra)) return AvancarToken();
 
             RegistrarErro($"Esperado '{palavra}', mas encontrado {Descrever(TokenAtual)}");
             return TokenAtual;
@@ -422,7 +433,9 @@ namespace Sintatico
             if (!Verificar(fechamento))
             {
                 Consumir(fechamento, contexto);
-                AvancarAte(fechamento, TokenType.AbreBloco, TokenType.FechaBloco, TokenType.Componente, TokenType.Dados);
+                AvancarAte(fechamento, TokenType.AbreBloco, TokenType.FechaBloco, 
+                    TokenType.Pagina, TokenType.Seccao, TokenType.Cartao, TokenType.Botao, TokenType.Selo,
+                    TokenType.Dados);
             }
             if (Verificar(fechamento)) AvancarToken();
         }
@@ -435,6 +448,7 @@ namespace Sintatico
                 Descartar();
             }
         }
+        #endregion
 
         private void RegistrarErro(string titulo) => RegistrarErro(titulo, "");
         private void RegistrarErro(string titulo, string mensagem) => RegistrarErro(titulo, mensagem, TokenAtual);

@@ -1,4 +1,5 @@
-﻿using System.Text.RegularExpressions;
+﻿using System.Linq;
+using System.Text.RegularExpressions;
 
 namespace Lexico
 {
@@ -43,7 +44,7 @@ namespace Lexico
         /// <exception cref="Exception"></exception>
         public List<Token> Tokenizar()
         {
-            Regex expressoes = Utils.Expressoes;
+            Regex expressoes = Utils.Expressoes();
 
             List<Token> tokens = [];
             int linhaAtual = 1, ultimaQuebraLinha = -1;
@@ -73,34 +74,32 @@ namespace Lexico
                             ultimaQuebraLinha = m.Index + i;
                         }
                     }
-                }
-               
-                else if (tipo == TokenType.Espacos)
-                {   // Demais valore em branco são ignorados
+                }// Demais valores em branco ou comentários são ignorados
+                else if (tipo == TokenType.Espacos || tipo == TokenType.Comentario)
+                {   
                     continue;
-                }
+                }// Tokens válidos são adicionados na lista de tokens.
                 else
-                {   // Tokens válidos são adicionados na lista de tokens.
+                {   
                     if (tipo.HasValue)
                     {
                         // Se um identificador pode ser um Identificador, Dados, Controle ou Componente,
                         // então verifica se o valor do identificador está nas listas de palavras-chave.
                         if (tipo.Value == TokenType.Identificador)
                         {
-                            if (Utils.Componentes.Contains(m.Value)) // pagina, cartao, secao, botao, selo
-                                tipo = TokenType.Componente;
-                            else if (Utils.Controles.Contains(m.Value)) // para, em, se, enquanto, sendo
-                                tipo = TokenType.Controle;
-                            else if (m.Value == Utils.PalavraDados) // dados
-                                tipo = TokenType.Dados;
+                            tipo = Utils.GetTokenTypeByLexema(m.Value);
+                        }
+                        if (grupoNome == "OperadorRalcional")
+                        {
+                            tipo = Utils.GetOperadorRelacionalByLexema(m.Value);
                         }
                         // Trata o valor do texto literal como conteúdo sem as aspas delimitadoras.
                         string valor = tipo.Value == TokenType.TextoLiteral ? m.Value[1..^1] : m.Value;
 
                         // Salva o token na lista de tokens, com o tipo, lexema, valor, posição e linha/coluna.
                         tokens.Add(new Token(tipo.Value, m.Value, valor, Posicao, (linhaAtual, colunaAtual)));
+                        _posicao += m.Length;
                     }
-                    _posicao += m.Length;
                 }
             }
 

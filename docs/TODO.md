@@ -15,7 +15,6 @@
 - [ ] Semantico
   - [ ] *Futuramente* Estudar como estuturas de controle são preenchida na tabela de simbolos
   
-  
 # 26/11 
 
 - [ ] Definir regras de atribuição aos simbolos
@@ -42,3 +41,22 @@
         - [ ] Estilo de borda
         - [ ] Font
         - [ ] Padrões de Design
+
+# 30/11
+
+- [ ] Condições  
+  - [ ] Novas Expressões Regulares
+    - [ ] Palavras-chave: se senao para em por enquanto sendo
+      - [ ] `(se|senao|para|em|por|enquanto|sendo)` ou dicionário de palavras chave
+    - [ ] Operadores e Simbolos
+      - [ ] Operadores Relacionais: = != >= <= < >
+        - [ ] `(=|!|>=|<=|<|>)`
+      - [ ] Operadores logicos: `e`, `nao` e `ou` 
+        - [ ] `(e|nao|ou)` ou dicionario de palavras chave
+      - [ ] Operadores de Passo: `++`, `incrementa`, `--`, `decrementa`
+        - [ ] `(\+\+|--|\+|-|\*|/|\^)`
+  - [ ] Definição de linguagem 
+    - [ ] `<condicao>            ::= <expressao_relacional> [ <operador_logico> <condicao> ]`
+    - [ ] `<expressao_relacional>::= <expressao> <operador_relacional> <expressao>`
+    - [ ] `<operador_relacional> ::= "==" | "!=" | ">" | "<" | ">=" | "<="`
+    - [ ] `<operador_logico>     ::= "e" | "ou"`
