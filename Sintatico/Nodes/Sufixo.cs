@@ -13,7 +13,7 @@ namespace Sintatico.Nodes
         public string Membro { get; } = membro;
 
         public override string Texto => $".{Membro}";
-        public override string Descricao => $"<sufixo_membro> {Texto}";
+        public override string Descricao => $"<acesso membro> {Texto}";
     }
     // Ex.: "[1]"
 
@@ -22,6 +22,6 @@ namespace Sintatico.Nodes
         public string Indice { get; } = indice;
         public bool IsVariavel { get; } = isVariavel;
         public override string Texto => $"[{Indice}]";
-        public override string Descricao => $"<sufixo_indice> {Texto}";
+        public override string Descricao => $"<acesso indice> {Texto}";
     }
 }

@@ -16,6 +16,6 @@ namespace Sintatico.Nodes
         public List<Sufixo> Sufixos { get; } = new();
         public Acesso(Token token) 
             : base(token) { }
-        public override string Descricao => $"<acesso>: {Identificador}";
+        public override string Descricao => $"{Identificador}";
     }
 }

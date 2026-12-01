@@ -468,10 +468,6 @@ namespace Sintatico
 
 
         #region Valor
-        /*
-         * <valor>                     ::= <literal> | IDENTIFICADOR <resto_valor>
-         * <resto_valor>                ::= <construtor> | <mais_acesso>
-         */
         private Valor Valor() 
         {
             if (IsLiteral(TokenAtual.Tipo))
@@ -485,13 +481,15 @@ namespace Sintatico
 
             var valor = Posicionar(new Valor(identificador), identificador);
             
-            if (TokenAtual.Tipo == TokenType.Acesso || TokenAtual.Tipo == TokenType.AbreTupla)
+            // caso seja um construtor, não precisa de identificador
+            if (TokenAtual.Tipo == TokenType.AbreConstrutor)
+            {
+                valor.Construtor = Construtor();
+            }// caso contrario terá um identificador e será tratado como Acesso
+            else
             {
                 valor.Acesso = Acesso(identificador);
             }
-
-            if (TokenAtual.Tipo == TokenType.AbreConstrutor)
-                valor.Construtor = Construtor();
 
             return valor;
         }
