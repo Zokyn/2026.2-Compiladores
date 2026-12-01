@@ -13,5 +13,6 @@ namespace Sintatico.Nodes
             Construtor != null ? $"<valor> {Construtor.Descricao}" :
             Acesso != null ? $"<valor> {Acesso.Descricao}" :
             "<valor>";
+        public override string ToString() => Descricao;
     }
 }

@@ -291,19 +291,83 @@ namespace Sintatico
 
             Consumir(TokenType.FechaBloco, "bloco de componente");
         }
-
+        #region Elemento
         // <elemento> ::= <componente> | <iteracao> | <condicional>
-        private Componente? Elemento()
+        private Node? Elemento()
         {
             if (VerificarComponente()) return Componente();
-            if (TokenAtual.Tipo is TokenType.Para or TokenType.Por or TokenType.Enquanto) return null; //Iteracao();
-            if (Verificar(TokenType.Se)) return null; //Condicional();
+            if (Verificar(TokenType.Se)) return Condicional();
+            if (TokenAtual.Tipo is TokenType.Para or TokenType.Por or TokenType.Enquanto) //return Iteracao();
 
             RegistrarErro("Elemento incorrento.", $"Esperado componente ou controle " +
                 $"mas encontrado {Descrever(TokenAtual)}");
             return null;
         }
+
+        #region Condicional
+        private Condicional Condicional()
+        {
+            var tokenSe = Consumir(TokenType.Se, "condicional 'se'");
+            var condicional = Posicionar(new Condicional(tokenSe), tokenSe);
+
+            condicional.Teste = Condicao();
+            BlocoComponente(condicional.BlocoSe);
+
+            if (Verificar(TokenType.Senao))
+            {
+                AvancarToken();
+                condicional.BlocoSenao = new List<Node>();
+                BlocoComponente(condicional.BlocoSenao);
+            }
+
+            return condicional;
+        }
+
+        #region Condicao
+        private Condicao Condicao()
+        {
+            var tokenInicio = TokenAtual;
+            bool negada = false;
+
+            if (Verificar(TokenType.Negacao))
+            {
+                negada = true;
+                AvancarToken();
+            }
+
+            var comparado = Valor();
+            var condicao = Posicionar(new Condicao(tokenInicio) 
+            { 
+                Negada = negada, 
+                Comparado = comparado
+            }, tokenInicio);
+
+            if (IsOperadorRelacional(TokenAtual.Tipo))
+            {
+                var tokenOperador = AvancarToken();
+                condicao.Token = tokenOperador;
+                condicao.Operador = tokenOperador.Tipo;
+                condicao.Comparativo = Valor();
+            }
+
+            if (TokenAtual.Tipo is TokenType.Conjucao or TokenType.Disjuncao)
+            {
+                // token de conector lógico "e" ou "ou" agregando nova condicao
+                var tokenConector = AvancarToken();
+                condicao.ConectorLogico = tokenConector.Tipo;
+                condicao.Proxima = Condicao();
+            }
+
+            return condicao;
+        }
         #endregion
+        private bool IsOperadorRelacional(TokenType tipo) => tipo is 
+            TokenType.Igual or TokenType.Diferente or TokenType.Maior or 
+            TokenType.MaiorIgual or TokenType.Menor or TokenType.MenorIgual;
+
+        #endregion
+        #endregion
+
 
         #region Valor
         /*
@@ -366,6 +430,8 @@ namespace Sintatico
         #endregion
         #endregion Valor
         #endregion
+        #endregion
+
         #region Auxiliares
         /// <summary>Consome o token atual, que era esperado pela gramática, e sai do modo pânico.</summary>
         private Token AvancarToken()
@@ -409,18 +475,6 @@ namespace Sintatico
             RegistrarErro($"Não foi possível consumir token. Esperado {Nome(esperado)}" +
                 (contexto != null ? $" em {contexto}" : "") +
                 $", mas encontrado {Descrever(TokenAtual)}");
-            return TokenAtual;
-        }
-        /// <summary>
-        /// Método que chama o <see cref="VerificarControle(string)"/> e registra 
-        /// o erro caso não seja validado nenhum controle.
-        /// </summary>
-        /// <returns><see cref="TokenType"/> TokenAtual do Parser.</returns>
-        private Token ConsumirControle(string palavra)
-        {
-            if (Verificar(palavra)) return AvancarToken();
-
-            RegistrarErro($"Esperado '{palavra}', mas encontrado {Descrever(TokenAtual)}");
             return TokenAtual;
         }
 

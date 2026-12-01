@@ -1,11 +1,22 @@
-# v1.8
+# v1.9
 """
 Gramática LL(1) para o analisador sintático descendente recursivo.
 Cada não-terminal <x> corresponde a um método X() no Parser.
 
 Terminais (em MAIÚSCULAS) correspondem ao TokenType do léxico:
   DADOS               "dados"
-  COMPONENTE          pagina | secao | cartao | botao | selo
+  PAGINA              "pagina"      SECAO                 "secao"      
+  CARTAO              "cartao"      BOTAO                 "botao"
+  SELO                "selo"        
+  SE                  "se"          SENAO                 "senao"
+  PARA                "para"        EM                    "em"
+  POR                 "por"         ENQUANTO              "enquanto"
+  SENDO                "sendo"
+  CONJUCAO            "e"           DISJUNCAO              "ou"
+  NEGACAO             "nao"
+  IGUAL               =             DIFERENTE             !=
+  MAIOR               >             MENOR                 <
+  MAIOR_IGUAL         >=            MENOR_IGUAL           <=            
   IDENTIFICADOR       produtos, pag-loja, item, ...
   TEXTO_LITERAL       "Olá"
   NUMERO_INTEIRO      42
@@ -90,24 +101,55 @@ do tipo Controle cujo Valor é a própria palavra.
 <mais_conteudo>             ::= SEPARADOR <elemento> <mais_conteudo> | ε
 
 # Controle
-<iteracao>                  ::= "para" IDENTIFICADOR <resto_para> <bloco_componente>
-                              | "enquanto" <condicao> <bloco_componente>
-<resto_para>                ::= "em" <colecao>
-                              | "enquanto" <condicao> "sendo" <passo>
+
+# Iteração
+
+# Laços de repetição da linguagem, seguindo a lógica de iteração de coleções e de condições.
+# Possui formas semelhante a das linguagens C, o passo é definido por um identificador, 
+# já declarado previamente, podendo ser incrementado ou decrementado. 
+# Declaração de variáveis não é permitida dentro do laço, apenas a utilização de variáveis já declaradas.
+
+<iteracao>                  ::= PARA IDENTIFICADOR EM <colecao> <bloco_componente>
+                              | POR IDENTIFICADOR ENQUANTO <condicao> SENDO <passo> <bloco_componente>
+                              | ENQUANTO <condicao> <bloco_componente>
+
 <colecao>                   ::= <acesso> | <conjunto_dados>  
 
 <passo>                     ::= IDENTIFICADOR <resto_passo>
-<resto_passo>               ::= ATRIBUIDOR <valor> | INCREMENTO | DECREMENTO
+<resto_passo>               ::= ATRIBUIDOR <valor> 
+                              | INCREMENTO 
+                              | DECREMENTO
 
-<condicional>               ::= "se" <condicao> <bloco_componente>
 
-<condicao>                  ::= <comparacao> <mais_condicao>
-<mais_condicao>             ::= OPERADOR_LOGICO <comparacao> <mais_condicao> | ε
+# Condicional
+
+<condicional>               ::= SE <condicao> <bloco_componente> <senao_opc>
+<senao_opc>                 ::= SENAO <bloco_componente> | ε
+
+# Condicao
+
+# Condições são compostas por uma negação opicional e uma comparação. 
+# Mais condições podem ligadas por operadores lógicos agregando a condicional.
+
+<condicao>                  ::= <negacao_opc> <comparacao> <mais_condicao>
+
+<negacao_opc>               ::= NEGACAO | ε
+<mais_condicao>             ::= <operador_logico> <condicao> | ε
+<operador_logico>           ::= CONJUCAO | DISJUNCAO
 
 # Comparacao
 
+# Comparacoes envolve tanto expressões de valores lógicos quanto de valores numéricos, podendo 
+# ser comparados por operadores relacionais.
 <comparacao>                ::= <valor> <resto_comparacao>
-<resto_comparacao>          ::= OPERADOR_RELACIONAL <valor> | ε
+<resto_comparacao>          ::= <operador_relacional> <valor> | ε
+
+<operador_relacional>       ::= IGUAL 
+                              | DIFERENTE 
+                              | MAIOR 
+                              | MENOR 
+                              | MAIOR_IGUAL 
+                              | MENOR_IGUAL
 
 # Valores
 <valor>                     ::= <literal> | IDENTIFICADOR <resto_valor>
