@@ -46,17 +46,19 @@
 
 - [ ] Condições  
   - [ ] Novas Expressões Regulares
-    - [ ] Palavras-chave: se senao para em por enquanto sendo
-      - [ ] `(se|senao|para|em|por|enquanto|sendo)` ou dicionário de palavras chave
-    - [ ] Operadores e Simbolos
-      - [ ] Operadores Relacionais: = != >= <= < >
-        - [ ] `(=|!|>=|<=|<|>)`
-      - [ ] Operadores logicos: `e`, `nao` e `ou` 
-        - [ ] `(e|nao|ou)` ou dicionario de palavras chave
-      - [ ] Operadores de Passo: `++`, `incrementa`, `--`, `decrementa`
-        - [ ] `(\+\+|--|\+|-|\*|/|\^)`
-  - [ ] Definição de linguagem 
-    - [ ] `<condicao>            ::= <expressao_relacional> [ <operador_logico> <condicao> ]`
-    - [ ] `<expressao_relacional>::= <expressao> <operador_relacional> <expressao>`
-    - [ ] `<operador_relacional> ::= "==" | "!=" | ">" | "<" | ">=" | "<="`
-    - [ ] `<operador_logico>     ::= "e" | "ou"`
+    - [x] Palavras-chave de Condicionais: `(se|senao)` ou dicionário de palavras chave
+    - [x] Operadores de Condicao 
+      - [x] Operadores Relacionais: = != >= <= < >
+        - [x] `(=|!|>=|<=|<|>)`
+      - [x] Conectores logicos: `e`, `nao` e `ou` 
+        - [x] `(e|nao|ou)` ou dicionario de palavras chave
+    - [ ] Palavras chave de Iteracao: `para|em|por|enquanto|sendo`
+    - [ ] Operadores de Passo: `++`, `incrementa`, `--`, `decrementa`
+      - [ ] `(\+\+|--|\+|-|\*|/|\^)`
+  - [x] Definição de linguagem 
+    - [x] `<condicao>            ::= <expressao_relacional> [ <operador_logico> <condicao> ]`
+    - [x] `<expressao_relacional>::= <expressao> <operador_relacional> <expressao>`
+    - [x] `<operador_relacional> ::= "==" | "!=" | ">" | "<" | ">=" | "<="`
+    - [x] `<operador_logico>     ::= "e" | "ou"`
+- [ ] Corrigir Acesso (identificador não aparece)
+- 
