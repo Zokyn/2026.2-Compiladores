@@ -25,9 +25,9 @@ namespace Sintatico.Nodes
                     yield return Proxima;
             }
         }
-        public override string Descricao => $"<condicao> {(Negada ? "não " : "")} {Comparado}" +
-            (Operador != null && Comparativo != null ? $" {Operador} {Comparativo}" : "") +
-            (ConectorLogico != null && Proxima != null ? $" {ConectorLogico} {Proxima}" : "");
+        public override string Descricao => $"<condicao> se {(Negada ? "não " : "")}{Comparado} " +
+            (Operador != null && Comparativo != null ? $"{Operador}{Comparativo} " : "") +
+            (ConectorLogico != null && Proxima != null ? $"{ConectorLogico}{Proxima}" : "");
         public override string ToString() => Descricao;
         public override IEnumerable<Node> Filhos => Membros;
     }

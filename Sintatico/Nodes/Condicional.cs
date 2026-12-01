@@ -1,7 +1,6 @@
 ﻿using Lexico;
-using Sintatico.Nodes;
 
-namespace Sintatico
+namespace Sintatico.Nodes
 {
     public class Condicional(Token token) : Node(token)
     {
@@ -10,8 +9,8 @@ namespace Sintatico
         public List<Node>? BlocoSenao { get; set; }
 
         public override string Descricao => BlocoSenao != null 
-            ? $"<condicional> se {Teste} senão {string.Join(" ", BlocoSenao)}"
-            : $"<condicional> se {Teste} {string.Join(" ", BlocoSe)}";
+            ? $"<condicional> se senão "
+            : $"<condicional> se ";
         public override string ToString() => Descricao;
 
         public IEnumerable<Node> Blocos
