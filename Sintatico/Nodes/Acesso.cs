@@ -18,25 +18,4 @@ namespace Sintatico.Nodes
             : base(token) { }
         public override string Descricao => $"<acesso>: {Identificador}";
     }
-    public abstract class Sufixo(Token token)  : Node(token)
-    {
-        public abstract string Texto { get; }
-    }
-
-    // Ex.: ".livros"
-    public class SufixoMembro(Token token, string membro) : Sufixo(token)
-    {
-        public string Membro { get;} = membro;
-
-        public override string Texto => $".{Membro}";
-        public override string Descricao => $"<sufixo_membro>: {Texto}";
-    }
-    // Ex.: "[1]"
-
-    public class SufixoIndice(Token token, int indice) : Sufixo(token)
-    {
-        public int Indice { get; } = indice;
-        public override string Texto => $"[{Indice}]";
-        public override string Descricao => $"<sufixo_indice>: {Texto}";
-    }
 }

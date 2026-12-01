@@ -1,0 +1,8 @@
+> Arquivo teste
+
+pagina("pag-teste", "Teste") {
+  secao("sec-botao" <<<secção sem título>>>) {
+    > constroi uma página com apenas um botão no meio.
+    botao("btn-comprar", "Clicar", acao: abrirPopUp)
+  }
+}

@@ -1,8 +1,62 @@
-> Arquivo teste
+> Exemplo completo: Declarações, Iterações e Condicionais
 
-pagina("pag-teste", "Teste") {
-  secao("sec-botao" <<<secção sem título>>>) {
-    > constroi uma página com apenas um botão no meio.
-    botao("btn-comprar", "Clicar", acao: abrirPopUp)
+dados alunos [
+  aluno(nome: "Ana", nota: 9.2, frequencia: 95, bolsista: v, ativo: verdadeiro),
+  aluno(nome: "Bruno", nota: 6.5, frequencia: 80, bolsista: f, ativo: verdadeiro),
+  aluno(nome: "Carla", nota: 4.0, frequencia: 60, bolsista: falso, ativo: falsidade)
+]
+
+dados destaques [
+  "Monitoria",
+  "Iniciação Científica",
+  "Olimpíada"
+]
+
+dados total_vagas: 3
+dados sistema_aberto: v
+
+pagina pag-painel-academico("Portal Acadêmico 2026") {
+
+  > 1. Condicional simples com negação ('nao') e conector lógico ('e')
+  se nao sistema_aberto {
+    selo("MANUTENÇÃO")
+  } senao {
+
+    > 2. Laço 'para ... em' percorrendo conjunto de dados + 'se / senao' composto
+    secao sec-desempenho("Situação dos Alunos") {
+      para estudante em alunos {
+        cartao(titulo: estudante.nome, nota: estudante.nota) {
+          se estudante.nota >= 7.0 e estudante.frequencia >= 75 {
+            selo("APROVADO")
+          } senao {
+            se estudante.nota >= 5.0 ou estudante.bolsista == v {
+              selo("RECUPERAÇÃO")
+            } senao {
+              selo("REPROVADO")
+            }
+          },
+
+          se estudante.ativo != f {
+            botao(btn-boletim, "Ver Boletim", acao: abrirBoletim)
+          }
+        }
+      }
+    },
+
+    > 3. Laço 'por ... enquanto ... sendo' (equivalente ao for) com passo '++'
+    secao sec-vagas("Vagas Disponíveis") {
+      por i enquanto i < total_vagas sendo i++ {
+        cartao(titulo: destaques[i], vaga: i) {
+          botao(btn-inscrever, "Inscrever-se", acao: solicitarVaga)
+        }
+      }
+    },
+
+    > 4. Laço 'enquanto' com condição relacional e decremento
+    secao sec-fila("Chamada de Espera") {
+      enquanto total_vagas > 0 {
+        selo("Vaga Liberada")
+      }
+    }
   }
 }

@@ -297,7 +297,7 @@ namespace Sintatico
         {
             if (VerificarComponente()) return Componente();
             if (Verificar(TokenType.Se)) return Condicional();
-            if (TokenAtual.Tipo is TokenType.Para or TokenType.Por or TokenType.Enquanto) //return Iteracao();
+            if (TokenAtual.Tipo is TokenType.Para or TokenType.Por or TokenType.Enquanto) return Iteracao();
 
             RegistrarErro("Elemento incorrento.", $"Esperado componente ou controle " +
                 $"mas encontrado {Descrever(TokenAtual)}");
@@ -366,6 +366,104 @@ namespace Sintatico
             TokenType.MaiorIgual or TokenType.Menor or TokenType.MenorIgual;
 
         #endregion
+
+        #region Iteracao
+        private Node Iteracao()
+        {
+            return TokenAtual.Tipo switch
+            {
+                TokenType.Para => IteracaoPara(),
+                TokenType.Por => IteracaoPor(),
+                TokenType.Enquanto => IteracaoEnquanto(),
+                _ => throw new InvalidOperationException($"Token de iteração inesperado: {TokenAtual.Tipo}")
+            };
+        }
+
+        #region IteracaoPara
+        private IteracaoPara IteracaoPara()
+        {
+            // Token inicial do bloco de iteração 'para': para
+            Token para = Consumir(TokenType.Para, "bloco de Iteração 'para'");
+            Token iterador = Consumir(TokenType.Identificador, "variável iteradora do bloco de iteração 'para'");
+            Consumir(TokenType.Em, "palavra-chave 'em' do bloco de iteração 'para'");
+
+            var colecao = Colecao();
+            IteracaoPara bloco = Posicionar(new IteracaoPara(para, iterador.Valor, colecao), para);
+
+            BlocoComponente(bloco.Corpo);
+            return bloco;
+        }
+        private Node Colecao()
+        {
+            if (Verificar(TokenType.AbreTupla))
+                return ConjuntoDado();
+
+            Token origem = Consumir(TokenType.Identificador, "coleção de iteração");
+            return Valor();
+        }
+        #endregion
+
+        #region IteracaoPor
+        private IteracaoPor IteracaoPor()
+        {
+            // Token inicial do bloco de iteração 'por': por
+            Token por = Consumir(TokenType.Por, "bloco de iteração 'por'");
+            var iterador = Consumir(TokenType.Identificador, "variável iteradora dor bloco 'por'");
+            Consumir(TokenType.Enquanto, "palavra-chave 'enquanto' do bloco de iteração 'por'");
+
+            var condicao = Condicao();
+            Consumir(TokenType.Sendo, "palavra-chave 'sendo'");
+            var passo = Passo();
+
+            IteracaoPor bloco = Posicionar(new IteracaoPor(por)
+            {
+                Iterador = iterador.Valor,
+                CondicaoParada = condicao, 
+                Passo = passo
+            }, por);
+
+            BlocoComponente(bloco.Corpo);
+            return bloco;
+        }
+        #endregion
+        #region IteracaoEnquanto
+        private IteracaoEnquanto IteracaoEnquanto()
+        {
+            // Token inicial do bloco de iteração 'enquanto': enquanto
+            Token enquanto = Consumir(TokenType.Enquanto, "bloco de iteração 'equanto'");
+            Condicao condicao = Condicao();
+
+            IteracaoEnquanto bloco = Posicionar(new IteracaoEnquanto(enquanto, parada: condicao), enquanto);
+
+            BlocoComponente(bloco.Corpo);
+            return bloco;
+        }
+        private Passo Passo()
+        {
+            Token identificador = Consumir(TokenType.Identificador, "identificador do passo");
+            Passo passo = Posicionar(new Nodes.Passo(identificador), identificador);
+
+            if (TokenAtual.Tipo is TokenType.Incremento or TokenType.Decremento)
+            {
+                Token operador = AvancarToken();
+                passo.Operador = operador.Tipo;
+                return passo;
+            }
+
+            if (TokenAtual.Tipo is TokenType.Igual)
+            {
+                Token operador = AvancarToken();
+                passo.Operador = operador.Tipo;
+                passo.NovoValor = Valor();
+                return passo;
+            }
+            RegistrarErro("Passo inválido no laço 'por'.",
+                $"Esperado '++', '--', ':' ou '=' após '{identificador.Valor}', mas encontrado {Descrever(TokenAtual)}");
+            return passo;
+        }
+        #endregion
+        #endregion
+
         #endregion
 
 
@@ -398,7 +496,7 @@ namespace Sintatico
             return valor;
         }
         #region Acesso
-        Acesso Acesso(Token origem)
+        private Acesso Acesso(Token origem)
         {
             // Atibui o identificador ao acesso, sendo o identificador a origem do acesso
             var acesso = Posicionar(new Acesso(origem) { Identificador = origem.Lexema }, origem);
@@ -408,24 +506,35 @@ namespace Sintatico
 
             return acesso;
         }
-        Sufixo Sufixo()
+        private Sufixo Sufixo()
         {
             if (TokenAtual.Tipo == TokenType.Acesso)
             {
                 Consumir(TokenType.Acesso, "sufixo de acesso");
-                var token = Consumir(TokenType.Identificador, "nome do membro");
-                return new SufixoMembro(token, token.Valor);
-            } else
-            {
-
-                Consumir(TokenType.AbreTupla);
-                var token = Consumir(TokenType.NumeroInteiro, "índice do conjunto");
-
-                var indice = int.Parse(token.Lexema);
-                Consumir(TokenType.FechaTupla);
-
-                return new SufixoIndice(token, indice);
+                Token identificador = Consumir(TokenType.Identificador, "nome do membro");
+                return Posicionar(new SufixoMembro(identificador, identificador.Valor), identificador);
             }
+            Consumir(TokenType.AbreTupla, "abertura de índice [");
+
+            SufixoIndice sufixoIndice;
+            if (Verificar(TokenType.NumeroInteiro))
+            {
+                var token = AvancarToken();
+                sufixoIndice = Posicionar(new SufixoIndice(token, token.Valor, isVariavel: false), token);
+            }
+            else if (Verificar(TokenType.Identificador))
+            {
+                var token = AvancarToken();
+                sufixoIndice = Posicionar(new SufixoIndice(token, token.Valor, isVariavel: true), token);
+            }
+            else
+            {
+                var token = TokenAtual;
+                RegistrarErro("Índice inválido", $"Esperado número inteiro ou identificador, mas encontrado {Descrever(token)}", token);
+                sufixoIndice = Posicionar(new SufixoIndice(token, "0"), token);
+            }
+            ConsumirFechamento(TokenType.FechaTupla, "índice do conjunto");
+            return sufixoIndice;
         }
         #endregion
         #endregion Valor
