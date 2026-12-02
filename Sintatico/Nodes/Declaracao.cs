@@ -12,7 +12,7 @@ namespace Sintatico.Nodes
     public class Declaracao(Token token, string identificador) : Node(token)
     {
         public string? Valor { get; set; } = null; 
-        public TiposPrimitivos? Tipo { get; set; } = null;
+        public PrimitivoTipo? Tipo { get; set; } = null;
         public string Identificador { get; set; } = identificador;
         public Node Definicao { get; set; } = new Invalido(token);
         public override string Descricao => $"<declaracao> {Identificador}";

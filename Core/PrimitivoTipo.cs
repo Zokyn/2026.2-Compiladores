@@ -1,11 +1,12 @@
 ﻿namespace Core
 {
-    public enum TiposPrimitivos
+    public enum PrimitivoTipo
     {
         Texto,
         Inteiro,
         Real,
         Booleano,
+        Complexo,
         ErroSemantico
     }
 }

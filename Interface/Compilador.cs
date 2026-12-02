@@ -331,9 +331,10 @@ namespace Interface
         }
         public class ItemSimbolo(Simbolo simbolo)
         {
-            private Simbolo _simbolo { get; } = simbolo;
             public string Simbolo { get; set; } = simbolo.Identificador;
-            public string Valor { get; set; } = simbolo.Valor;
+            public string Categoria { get; set; } = simbolo.Categoria.ToString();
+            
+            public string Valor { get; set; } = simbolo.Tipo.ToString();
         }
         private void PreencheArvoreSintatica()
         {
@@ -375,7 +376,22 @@ namespace Interface
             }
 
         }
+        private void PreencheTableSimbolos()
+        {
+            if (_result?.Arvore is not Documento documento)
+            {
+                tlpSimbolos.DataSource = null;
+                return;
+            }
 
+            var semantico = new Analisador();
+            semantico.Analisar(documento);
+
+            tlpSimbolos.DataSource = semantico.Tabela
+                .GetAllSimbolos()
+                .Select(simbolo => new ItemSimbolo(simbolo))
+                .ToList();
+        }
         private void ListaErrosSintaticos()
         {
             if (_result == null) return;
@@ -421,7 +437,13 @@ namespace Interface
                 AutoSizeMode = DataGridViewAutoSizeColumnMode.AllCells,
                 SortMode = DataGridViewColumnSortMode.Automatic
             });
-
+            tlpSimbolos.Columns.Add(new DataGridViewTextBoxColumn
+            {
+                Name = "colCategoria",
+                HeaderText = "Categoria",
+                DataPropertyName = "Categoria",
+                AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill
+            });
             tlpSimbolos.Columns.Add(new DataGridViewTextBoxColumn
             {
                 Name = "colValor",
@@ -441,21 +463,7 @@ namespace Interface
             tlpSimbolos.AutoGenerateColumns = false; // usa só as colunas acima
 
         }
-        private void PreencheTableSimbolos()
-        {
-            if (_result?.Arvore is not Documento documento)
-            {
-                tlpSimbolos.DataSource = null;
-                return;
-            }
-
-            var typeChecker = new TypeChecker();
-            typeChecker.Analisar(documento);
-
-            tlpSimbolos.DataSource = typeChecker.Simbolos
-                .Select(simbolo => new ItemSimbolo(simbolo))
-                .ToList();
-        }
+       
 
         // EVENTOS 
         /// <summary>Abre o Explorar de Arquivos pelo SubMenuItem smiEditarFilename.</summary>

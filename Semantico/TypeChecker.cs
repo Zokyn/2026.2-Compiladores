@@ -20,7 +20,7 @@ namespace Semantico
         public void LerDeclaracoes(Documento documento)
         {
             // REGRA DA DECLARA: O primeiro filho deve ser as declarações
-            foreach (Node filho in documento.Filhos)
+            foreach (Node filho in documento.Corpo)
             {
 
                 // REGRA XX1: O documento deve se inicar com o bloco de declarações.

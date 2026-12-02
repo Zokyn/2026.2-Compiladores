@@ -1,18 +1,10 @@
 ﻿namespace Semantico
 {
-    public class ErroSemantico : Exception
+    public class ErroSemantico(string titulo, string mensagem, int linha, int coluna) : Exception
     {
-        public string Titulo { get; }
-        public string Mensagem { get; }
-        public int Linha { get; }
-        public int Coluna { get; }
-        public ErroSemantico(string titulo, string mensagem, int linha, int coluna)
-            : base($"Erro semântico [{linha};{coluna}]: {mensagem}")
-        {
-            Titulo = titulo;
-            Mensagem = mensagem;
-            Linha = linha;
-            Coluna = coluna;
-        }
+        public string Titulo { get; } = titulo;
+        public string Mensagem { get; } = mensagem;
+        public int Linha { get; } = linha;
+        public int Coluna { get; } = coluna;
     }
 }

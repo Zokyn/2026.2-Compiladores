@@ -31,7 +31,7 @@ pagina(pag-teste, ""Teste"") {
                 ResultadoParser resultado = parser.Parse();
                 resultado.Arvore = resultado.Arvore ?? throw new ErroArvoreSintaticaNula();
 
-                var semantico = new Semantico.TypeChecker();
+                var semantico = new Semantico.Analisador();
                 semantico.Analisar(resultado.Arvore);
             }
             catch (ErroLexico erroLexico)
