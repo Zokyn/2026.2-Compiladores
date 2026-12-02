@@ -57,10 +57,10 @@
             lstErrosSintaticos = new ListView();
             txtErroBox = new TextBox();
             tabSemantico = new TabPage();
+            tlpSimbolos = new DataGridView();
             menuStrip1 = new MenuStrip();
             smiArquivos = new ToolStripMenuItem();
             smiArquivosFilename = new ToolStripMenuItem();
-            tlpSimbolos = new DataGridView();
             ((System.ComponentModel.ISupportInitialize)splitContainer1).BeginInit();
             splitContainer1.Panel1.SuspendLayout();
             splitContainer1.Panel2.SuspendLayout();
@@ -80,8 +80,8 @@
             flowLayoutPanel1.SuspendLayout();
             tableLayoutPanel2.SuspendLayout();
             tabSemantico.SuspendLayout();
-            menuStrip1.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)tlpSimbolos).BeginInit();
+            menuStrip1.SuspendLayout();
             SuspendLayout();
             // 
             // splitContainer1
@@ -325,7 +325,6 @@
             splitContainer2.Panel2.Controls.Add(lstErrosSintaticos);
             splitContainer2.Panel2.Controls.Add(txtErroBox);
             splitContainer2.Panel2.Padding = new Padding(4);
-            splitContainer2.Panel2.Paint += splitContainer2_Panel2_Paint;
             splitContainer2.Panel2MinSize = 64;
             splitContainer2.Size = new Size(652, 423);
             splitContainer2.SplitterDistance = 360;
@@ -483,6 +482,18 @@
             tabSemantico.Text = "Semântico";
             tabSemantico.UseVisualStyleBackColor = true;
             // 
+            // tlpSimbolos
+            // 
+            tlpSimbolos.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
+            tlpSimbolos.Dock = DockStyle.Fill;
+            tlpSimbolos.Location = new Point(0, 0);
+            tlpSimbolos.MultiSelect = false;
+            tlpSimbolos.Name = "tlpSimbolos";
+            tlpSimbolos.ReadOnly = true;
+            tlpSimbolos.Size = new Size(658, 429);
+            tlpSimbolos.TabIndex = 0;
+            tlpSimbolos.Click += tlpSimbolos_Click;
+            // 
             // menuStrip1
             // 
             menuStrip1.Items.AddRange(new ToolStripItem[] { smiArquivos });
@@ -496,24 +507,15 @@
             // 
             smiArquivos.DropDownItems.AddRange(new ToolStripItem[] { smiArquivosFilename });
             smiArquivos.Name = "smiArquivos";
-            smiArquivos.Size = new Size(49, 20);
+            smiArquivos.Size = new Size(66, 20);
             smiArquivos.Text = "Arquivos";
             // 
             // smiArquivosFilename
             // 
             smiArquivosFilename.Name = "smiArquivosFilename";
-            smiArquivosFilename.Size = new Size(215, 22);
+            smiArquivosFilename.Size = new Size(175, 22);
             smiArquivosFilename.Text = "Abrir Código-fonte";
             smiArquivosFilename.Click += smiArquivosFilename_Click;
-            // 
-            // tlpSimbolos
-            // 
-            tlpSimbolos.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
-            tlpSimbolos.Dock = DockStyle.Fill;
-            tlpSimbolos.Location = new Point(0, 0);
-            tlpSimbolos.Name = "tlpSimbolos";
-            tlpSimbolos.Size = new Size(658, 429);
-            tlpSimbolos.TabIndex = 0;
             // 
             // Compilador
             // 
@@ -552,9 +554,9 @@
             tableLayoutPanel2.ResumeLayout(false);
             tableLayoutPanel2.PerformLayout();
             tabSemantico.ResumeLayout(false);
+            ((System.ComponentModel.ISupportInitialize)tlpSimbolos).EndInit();
             menuStrip1.ResumeLayout(false);
             menuStrip1.PerformLayout();
-            ((System.ComponentModel.ISupportInitialize)tlpSimbolos).EndInit();
             ResumeLayout(false);
             PerformLayout();
         }

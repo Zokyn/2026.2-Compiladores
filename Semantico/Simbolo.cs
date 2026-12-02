@@ -27,28 +27,5 @@ namespace Semantico
             Linha = linha;
             Coluna = coluna;
         }
-        public Simbolo(string identificador, CategoriaSimbolo categoria, PrimitivoTipo tipo)
-        {
-            Identificador = identificador ?? throw new ArgumentNullException(nameof(identificador));
-            Categoria = categoria;
-            Tipo = tipo;
-        }
-        public Simbolo(string identificador, Valor valor, CategoriaSimbolo categoria, PrimitivoTipo tipo) 
-            : this(identificador, 
-                  categoria,
-                  tipo, 
-                  valor.Linha, 
-                  valor.Coluna)
-        {
-            Valor = valor.Literal?.Valor ?? throw new ArgumentNullException(nameof(valor.Literal));
-        }
-        public Simbolo(Dado dado)
-            : this(dado.Identificador,
-                  CategoriaSimbolo.Dado,
-                  dado.Tipo ?? throw new ArgumentNullException(nameof(dado.Tipo)), 
-                  dado.Linha, 
-                  dado.Coluna)
-        {
-        }
     }
 }

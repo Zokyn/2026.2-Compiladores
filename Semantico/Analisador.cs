@@ -52,7 +52,7 @@ namespace Semantico
         #region Analisadores
         private void AnalisarDeclaracao(Declaracao declaracao)
         {
-            var simbolo = new Simbolo(declaracao.Identificador, CategoriaSimbolo.Dado, GetTipoByDefinicao(declaracao.Definicao));
+            var simbolo = new Simbolo(declaracao.Identificador, GetCategoriaByDefinicao(declaracao.Definicao), GetTipoByDefinicao(declaracao.Definicao), declaracao.Token.Linha, declaracao.Token.Coluna);
 
             if (!_tabela.Inserir(simbolo))
             {

@@ -9,6 +9,8 @@
             EnterEscopo();
         }
         public IEnumerable<Simbolo> GetAllSimbolos() => _escopos.SelectMany(escopo => escopo.Values);
+        public IEnumerable<string> GetAllStrings() => _escopos.SelectMany(escopo => escopo.Keys);
+
         public void EnterEscopo() => _escopos.Push(new Dictionary<string, Simbolo>());
 
         public void ExitEscopo()

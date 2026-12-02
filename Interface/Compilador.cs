@@ -183,7 +183,7 @@ namespace Interface
             {
                 List<Token> tokens = lexer.Tokenizar();
                 return tokens;
-            } 
+            }
             catch (ErroLexico exl)
             {
                 _errosLexicos.Add(exl);
@@ -331,10 +331,13 @@ namespace Interface
         }
         public class ItemSimbolo(Simbolo simbolo)
         {
-            public string Simbolo { get; set; } = simbolo.Identificador;
+            public string Identificador { get; set; } = simbolo.Identificador;
             public string Categoria { get; set; } = simbolo.Categoria.ToString();
-            
+            public string Tipo { get; set; } = simbolo.Tipo.ToString();
+
             public string Valor { get; set; } = simbolo.Tipo.ToString();
+            public int Linha { get; set; } = simbolo.Linha;
+            public int Coluna { get; set; } = simbolo.Coluna;
         }
         private void PreencheArvoreSintatica()
         {
@@ -391,6 +394,8 @@ namespace Interface
                 .GetAllSimbolos()
                 .Select(simbolo => new ItemSimbolo(simbolo))
                 .ToList();
+
+            tlpSimbolos.AutoGenerateColumns = true;
         }
         private void ListaErrosSintaticos()
         {
@@ -429,28 +434,6 @@ namespace Interface
         {
             tlpSimbolos.Columns.Clear();
 
-            tlpSimbolos.Columns.Add(new DataGridViewTextBoxColumn
-            {
-                Name = "colSimbolo",
-                HeaderText = "Símbolo",
-                DataPropertyName = "Simbolo",
-                AutoSizeMode = DataGridViewAutoSizeColumnMode.AllCells,
-                SortMode = DataGridViewColumnSortMode.Automatic
-            });
-            tlpSimbolos.Columns.Add(new DataGridViewTextBoxColumn
-            {
-                Name = "colCategoria",
-                HeaderText = "Categoria",
-                DataPropertyName = "Categoria",
-                AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill
-            });
-            tlpSimbolos.Columns.Add(new DataGridViewTextBoxColumn
-            {
-                Name = "colValor",
-                HeaderText = "Valor",
-                DataPropertyName = "Valor",
-                AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill
-            });
 
             // Comportamento: tabela somente para exibição
             tlpSimbolos.ReadOnly = true;
@@ -463,7 +446,7 @@ namespace Interface
             tlpSimbolos.AutoGenerateColumns = false; // usa só as colunas acima
 
         }
-       
+
 
         // EVENTOS 
         /// <summary>Abre o Explorar de Arquivos pelo SubMenuItem smiEditarFilename.</summary>
@@ -534,7 +517,7 @@ namespace Interface
 
             var token = _tokens[dgvTokens.CurrentRow.Index];
 
-            if (token is null) return; 
+            if (token is null) return;
 
             txtCurrentToken.Text = token.Lexema;
             lblCurrentTokenTypeLink.Text = Utils.GetNomeByTokenType(token.Tipo);
@@ -566,10 +549,6 @@ namespace Interface
             }
         }
 
-        private void splitContainer2_Panel2_Paint(object sender, PaintEventArgs e)
-        {
-
-        }
 
         private void lstErrosSintaticos_SelectedIndexChanged(object sender, EventArgs e)
         {
@@ -584,7 +563,7 @@ namespace Interface
                 txtErroBox.Text = "Nenhum Erro Selecionado";
                 return;
             }
-            
+
             int index = lstErrosSintaticos.SelectedItems[0].Index;
 
             string conteudoTexto = ListaErros[index].Titulo + "\n\t" + ListaErros[index].Message;
@@ -595,6 +574,11 @@ namespace Interface
             txtErroBox.Text = conteudoTexto;
             // Seleciona posição do erro no txtCodigo
             txtCodigo.Select(posicao, 1);
+        }
+
+        private void tlpSimbolos_Click(object sender, EventArgs e)
+        {
+            //TO-DO: implementar evento de click na tabela selecionar no código a declaração do símbolo.
         }
     }
 }
